@@ -45,3 +45,9 @@ exports/
 dist/
 build/
 *.spec
+
+# Imported Kaggle deployment bundle assets (tracked via SHA256 manifests, not committed directly)
+research/imported_bundle/
+algorithms/authoritative/*.py
+samples/imported_demo/
+
