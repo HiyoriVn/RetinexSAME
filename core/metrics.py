@@ -1,16 +1,17 @@
 """Scientific image quality metrics evaluator for Low-Light Image Enhancement Studio.
 
-Conventions (verified against project specification; external evaluator parity check pending):
-- Reference-free metrics (MLI, CI, Entropy, AG) operate on OpenCV CIE Lab luminance L:
-  - Input RGB uint8 -> cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2LAB)
-  - L_u8 = lab[:, :, 0] in [0, 255]
-  - L = L_u8.astype(np.float64) / 255.0 in [0.0, 1.0]
-- MLI (Mean Luminance Index): mean(L)
-- CI (Contrast Index): population standard deviation of L (ddof=0)
-- Entropy: Shannon entropy (bits) of 256-bin histogram of L_u8
+Conventions (aligned with authoritative Kaggle evaluator specification; numerical parity
+is NOT claimed until `competition_metrics.py` is supplied and equivalence-tested):
+- Reference-free metrics (MLI, CI, Entropy, AG) operate on CIE Lab luminance via
+  `skimage.color.rgb2lab` on RGB images normalized to [0.0, 1.0]:
+  - L_norm = np.clip(rgb2lab(rgb_f64)[:, :, 0] / 100.0, 0.0, 1.0)
+  - L_u8 = np.rint(L_norm * 255.0).astype(np.uint8) for 256-bin histogram entropy
+- MLI (Mean Luminance Index): mean(L_norm)
+- CI (Contrast Index): population standard deviation of L_norm (ddof=0)
+- Entropy: Shannon entropy (bits) of 256-bin histogram of quantized luminance L_u8
 - AG (Average Gradient): mean of sqrt((dx^2 + dy^2) / 2) using shared upper-left finite differences:
-    dx = L[:-1, 1:] - L[:-1, :-1]
-    dy = L[1:, :-1] - L[:-1, :-1]
+    dx = L_norm[:-1, 1:] - L_norm[:-1, :-1]
+    dy = L_norm[1:, :-1] - L_norm[:-1, :-1]
 - Full-reference metrics (PSNR, SSIM, MAE, MSE, error_map) are computed ONLY when ground truth is supplied.
 - Z-Reference is explicitly labelled as a fixed-reference research score unless official competition
   normalization statistics are confirmed.
@@ -24,11 +25,11 @@ import math
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-import cv2
 import numpy as np
+from skimage.color import rgb2lab as skimage_rgb2lab
 from skimage.metrics import structural_similarity as skimage_ssim
 
-from core.image_io import float32_to_uint8, uint8_to_float32
+from core.image_io import uint8_to_float32
 
 
 @dataclass
@@ -83,6 +84,8 @@ class MetricReport:
     mse: Optional[float] = None
     error_map: Optional[np.ndarray] = None
     has_ground_truth: bool = False
+    lab_backend: str = "skimage.color.rgb2lab (RGB [0,1] -> L*/100)"
+    evaluator_parity_verified: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {
@@ -93,6 +96,8 @@ class MetricReport:
             "Z_Reference": self.z_reference,
             "Z_Label": self.z_label,
             "has_ground_truth": self.has_ground_truth,
+            "lab_backend": self.lab_backend,
+            "evaluator_parity_verified": self.evaluator_parity_verified,
         }
         if self.has_ground_truth:
             out.update(
@@ -107,13 +112,17 @@ class MetricReport:
 
 
 def extract_lab_luminance(image_rgb: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """Extract OpenCV Lab luminance as (L_u8 in [0,255], L_norm float64 in [0,1])."""
-    u8 = float32_to_uint8(image_rgb) if image_rgb.dtype != np.uint8 else image_rgb
-    if u8.ndim != 3 or u8.shape[2] != 3:
-        raise ValueError(f"Expected (H, W, 3) RGB image, got shape {u8.shape}")
-    lab = cv2.cvtColor(u8, cv2.COLOR_RGB2LAB)
-    l_u8 = lab[:, :, 0]
-    l_norm = l_u8.astype(np.float64) / 255.0
+    """Extract CIE Lab luminance via skimage.color.rgb2lab on RGB normalized to [0, 1].
+
+    Returns:
+        (L_u8 quantized in [0, 255], L_norm float64 in [0.0, 1.0])
+    """
+    rgb_f64 = uint8_to_float32(image_rgb).astype(np.float64)
+    if rgb_f64.ndim != 3 or rgb_f64.shape[2] != 3:
+        raise ValueError(f"Expected (H, W, 3) RGB image, got shape {rgb_f64.shape}")
+    lab = skimage_rgb2lab(np.clip(rgb_f64, 0.0, 1.0))
+    l_norm = np.clip(lab[:, :, 0] / 100.0, 0.0, 1.0)
+    l_u8 = np.rint(l_norm * 255.0).astype(np.uint8)
     return l_u8, l_norm
 
 

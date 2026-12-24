@@ -12,9 +12,9 @@ import hashlib
 from pathlib import Path
 from typing import Tuple, Union
 
-import cv2
 import numpy as np
 from PIL import Image
+from skimage.color import rgb2lab as skimage_rgb2lab
 import torch
 
 
@@ -86,16 +86,19 @@ def bgr_to_rgb(image: np.ndarray) -> np.ndarray:
 
 
 def rgb_to_lab_luminance(image_rgb: np.ndarray) -> np.ndarray:
-    """Convert RGB image (uint8 or float32 [0,1]) to OpenCV Lab L channel normalized to [0, 1].
+    """Convert RGB image (uint8 or float [0,1]) to CIE Lab L* normalized to [0, 1] via skimage.
 
-    Convention:
-    - Convert RGB uint8 via cv2.cvtColor(..., cv2.COLOR_RGB2LAB).
-    - OpenCV stores 8-bit Lab L in [0, 255] (scaled from CIE L* in [0, 100]).
-    - Normalize L by dividing by 255.0 to obtain float64 in [0.0, 1.0].
+    Convention (matching authoritative Kaggle evaluator design; parity unverified until
+    competition_metrics.py is supplied and tested):
+    - Normalize RGB to float64 in [0.0, 1.0].
+    - Convert via skimage.color.rgb2lab (CIE L* in [0.0, 100.0]).
+    - Normalize L* by dividing by 100.0 to obtain float64 in [0.0, 1.0].
     """
-    u8 = float32_to_uint8(image_rgb) if image_rgb.dtype != np.uint8 else image_rgb
-    lab = cv2.cvtColor(u8, cv2.COLOR_RGB2LAB)
-    return lab[:, :, 0].astype(np.float64) / 255.0
+    rgb_f64 = uint8_to_float32(image_rgb).astype(np.float64)
+    if rgb_f64.ndim != 3 or rgb_f64.shape[2] != 3:
+        raise ValueError(f"Expected (H, W, 3) RGB image, got shape {rgb_f64.shape}")
+    lab = skimage_rgb2lab(np.clip(rgb_f64, 0.0, 1.0))
+    return np.clip(lab[:, :, 0] / 100.0, 0.0, 1.0)
 
 
 def numpy_rgb_to_tensor(image_rgb: np.ndarray, device: torch.device | str = "cpu") -> torch.Tensor:

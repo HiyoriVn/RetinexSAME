@@ -44,10 +44,10 @@ class EvaluationWorkspace(QWidget):
         layout.setSpacing(8)
 
         self.lbl_z_note = QLabel(
-            "Lưu ý khoa học: Bộ chỉ số không tham chiếu (MLI, CI, Entropy, AG) tính trên kênh Lab L chuẩn hóa [0,1], "
-            "CI dùng độ lệch chuẩn tổng thể (ddof=0), AG dùng sai phân góc trên-trái. "
-            "Z-Reference là điểm nghiên cứu tham chiếu cố định (trừ khi đã xác nhận thống kê chuẩn hóa chính thức). "
-            "PSNR/SSIM/MAE/MSE chỉ hiển thị khi có ảnh Ground Truth."
+            "Lưu ý khoa học: Bộ chỉ số không tham chiếu (MLI, CI, Entropy, AG) sử dụng kênh CIE Lab L* "
+            "từ skimage.color.rgb2lab trên ảnh RGB [0,1] (L*/100), CI dùng độ lệch chuẩn tổng thể (ddof=0), "
+            "AG dùng sai phân góc trên-trái. Không khẳng định tương đương tuyệt đối với bộ chấm Kaggle cho đến khi "
+            "nạp competition_metrics.py và chạy kiểm thử hồi quy số học. PSNR/SSIM/MAE/MSE chỉ hiển thị khi có Ground Truth."
         )
         self.lbl_z_note.setObjectName("InfoBanner")
         self.lbl_z_note.setWordWrap(True)
@@ -156,14 +156,15 @@ class EvaluationWorkspace(QWidget):
         ax = self.fig.add_subplot(111)
         ax.set_facecolor("#12151a")
 
+        from core.metrics import extract_lab_luminance
+
         for label, img, color in [
             ("Ảnh gốc", result.original_rgb, "#94a3b8"),
             ("Backbone", result.backbone_rgb, "#38bdf8"),
             ("Tăng cường cuối", result.enhanced_rgb, "#22c55e"),
         ]:
-            u8 = float32_to_uint8(img)
-            l_ch = cv2.cvtColor(u8, cv2.COLOR_RGB2LAB)[:, :, 0]
-            hist = np.bincount(l_ch.ravel(), minlength=256).astype(np.float64)
+            l_u8, _ = extract_lab_luminance(img)
+            hist = np.bincount(l_u8.ravel(), minlength=256).astype(np.float64)
             hist /= max(1.0, hist.sum())
             ax.plot(np.linspace(0, 1, 256), hist, label=label, color=color, linewidth=1.4)
 

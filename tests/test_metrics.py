@@ -104,3 +104,20 @@ def test_psnr_known_mse() -> None:
     assert np.isclose(compute_mae(a, b), 0.1, atol=1e-6)
     assert np.isclose(compute_psnr(a, b), 20.0, atol=1e-4)
     assert 0.0 <= compute_ssim(a, b) <= 1.0
+
+
+def test_skimage_rgb2lab_convention_and_parity_flag() -> None:
+    from skimage.color import rgb2lab as skimage_rgb2lab
+    from core.metrics import extract_lab_luminance
+
+    rng = np.random.default_rng(7)
+    rgb = rng.random((16, 16, 3), dtype=np.float32)
+    l_u8, l_norm = extract_lab_luminance(rgb)
+    expected_l = np.clip(skimage_rgb2lab(rgb.astype(np.float64))[:, :, 0] / 100.0, 0.0, 1.0)
+    assert np.allclose(l_norm, expected_l, atol=1e-12)
+    assert l_u8.dtype == np.uint8
+
+    rep = evaluate_image(rgb, gt_rgb=None)
+    assert "skimage.color.rgb2lab" in rep.lab_backend
+    assert rep.evaluator_parity_verified is False
+

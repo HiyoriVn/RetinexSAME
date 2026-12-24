@@ -63,21 +63,26 @@ class MathDemoSpec:
 
 
 def _demo_rgb_to_lum(a: str, b: str) -> str:
+    from skimage.color import rgb2lab as skimage_rgb2lab
+
     rgb = _parse_matrix(a)
     if rgb.shape[1] != 3:
         raise ValueError("Mỗi hàng phải gồm 3 giá trị [R, G, B] trong [0, 255].")
-    rgb_u8 = np.clip(np.rint(rgb), 0, 255).astype(np.uint8).reshape(1, -1, 3)
-    lab = cv2.cvtColor(rgb_u8, cv2.COLOR_RGB2LAB)
-    l_u8 = lab[0, :, 0]
-    l_norm = l_u8.astype(np.float64) / 255.0
+    rgb_f64 = np.clip(rgb / 255.0, 0.0, 1.0).reshape(1, -1, 3)
+    lab_sk = skimage_rgb2lab(rgb_f64)
+    l_star = lab_sk[0, :, 0]
+    l_norm = np.clip(l_star / 100.0, 0.0, 1.0)
     rec709 = (0.2126 * rgb[:, 0] + 0.7152 * rgb[:, 1] + 0.0722 * rgb[:, 2]) / 255.0
-    lines = ["Bước 1: Đọc các điểm ảnh RGB uint8:", _fmt_mat(rgb, 1)]
-    lines.append("\nBước 2: Chuyển đổi sang CIE Lab (OpenCV COLOR_RGB2LAB) -> L_u8 ∈ [0, 255]:")
-    lines.append(f"L_u8   = {l_u8.tolist()}")
-    lines.append(f"L_norm = L_u8 / 255.0 = {_fmt_mat(l_norm, 6)}")
+    lines = ["Bước 1: Chuẩn hóa RGB uint8 về [0, 1]:", _fmt_mat(rgb_f64[0], 4)]
+    lines.append("\nBước 2: Chuyển đổi bằng skimage.color.rgb2lab (CIE L* ∈ [0, 100]):")
+    lines.append(f"L* (skimage) = {_fmt_mat(l_star, 4)}")
+    lines.append(f"L_norm = L* / 100.0 = {_fmt_mat(l_norm, 6)}")
     lines.append("\nĐối chiếu với độ sáng tuyến tính Rec.709 (0.2126R + 0.7152G + 0.0722B)/255:")
     lines.append(f"Y_709  = {_fmt_mat(rec709, 6)}")
-    lines.append("\nKết luận: Bộ đánh giá cuộc thi dùng OpenCV Lab L / 255.0, KHÔNG dùng grayscale tuyến tính.")
+    lines.append(
+        "\nKết luận: Bộ đánh giá Kaggle gốc dùng skimage.color.rgb2lab trên RGB [0,1], "
+        "KHÔNG thay thế bằng OpenCV Lab hay grayscale tuyến tính (đối chiếu tương đương số học với competition_metrics.py chờ nạp gói tài sản)."
+    )
     return "\n".join(lines)
 
 
@@ -366,7 +371,7 @@ def _demo_z_score(a: str, b: str) -> str:
 
 
 MATH_DEMOS: List[MathDemoSpec] = [
-    MathDemoSpec("rgb_lum", "1. Chuyển đổi RGB → Lab Luminance (L)", "L_norm = cv2.cvtColor(RGB, COLOR_RGB2LAB)[:, :, 0] / 255.0", "OpenCV lưu L*∈[0,100] vào uint8 [0,255]; chia 255.0 để về [0,1].", "20 30 40\n128 128 128\n220 180 60", "0", "Ma trận điểm ảnh RGB (mỗi hàng: R G B ∈ [0..255]):", "(Không dùng)", _demo_rgb_to_lum),
+    MathDemoSpec("rgb_lum", "1. Chuyển đổi RGB → Lab Luminance (skimage)", "L_norm = skimage.color.rgb2lab(RGB_norm)[:, :, 0] / 100.0", "Bộ chấm Kaggle gốc dùng skimage.color.rgb2lab trên RGB chuẩn hóa [0,1] (CIE L*∈[0,100]); không thay bằng OpenCV Lab.", "20 30 40\n128 128 128\n220 180 60", "0", "Ma trận điểm ảnh RGB (mỗi hàng: R G B ∈ [0..255]):", "(Không dùng)", _demo_rgb_to_lum),
     MathDemoSpec("retinex", "2. Mô hình tạo ảnh Retinex (I = R ⊙ L)", "I(x, y) = R(x, y) ⊙ L(x, y)", "Giả sử nguồn sáng L biến thiên chậm và phản xạ R ∈ [0,1] là thuộc tính nội tại của vật thể.", "0.80 0.60 0.40\n0.50 0.90 0.70\n0.30 0.60 0.85", "0.20 0.22 0.25\n0.18 0.20 0.24\n0.15 0.19 0.22", "Phản xạ R (3×3):", "Chiếu sáng L (3×3):", _demo_retinex_formation),
     MathDemoSpec("orf_mult", "3. Nhân chiếu sáng dư ORF (Retinexformer)", "I_lu = I ⊙ L̄ + I", "Khớp dòng 337 models/retinexformer_arch.py (RetinexFormer_Single_Stage).", "0.10 0.15 0.20\n0.12 0.18 0.25\n0.08 0.14 0.22", "1.50 1.40 1.20\n1.60 1.30 1.10\n1.80 1.50 1.20", "Ảnh thiếu sáng I (3×3):", "Bản đồ L̄ từ Estimator (3×3):", _demo_orf_illu_mult),
     MathDemoSpec("conv", "4. Tích chập 2D (Convolution 3×3)", "(I * K)(y,x) = ∑∑ I_pad(y+u, x+v) · K(u, v)", "Xử lý biên bằng reflect padding để giữ nguyên kích thước không gian.", "0.10 0.20 0.30\n0.20 0.80 0.30\n0.10 0.20 0.30", "0 -1 0\n-1 5 -1\n0 -1 0", "Ảnh đầu vào (3×3):", "Hạt nhân K (3×3, ví dụ lọc sắc nét):", _demo_convolution),
