@@ -7,6 +7,7 @@ from typing import List, Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -25,6 +26,7 @@ from app.ui.workspace_benchmark import BenchmarkWorkspace
 from app.ui.workspace_enhancement import EnhancementWorkspace
 from app.ui.workspace_evaluation import EvaluationWorkspace
 from app.ui.workspace_math_lab import MathLabWorkspace
+from core.bundle_importer import import_kaggle_bundle
 from core.device_manager import DeviceManager
 from core.pipeline import EnhancementPipeline, PipelineResult
 
@@ -89,15 +91,17 @@ class MainWindow(QMainWindow):
         self.btn_demo.clicked.connect(self.launch_demo_mode)
         side_layout.addWidget(self.btn_demo)
 
+        self.btn_import_bundle = QPushButton("Nhập gói Kaggle (.zip)...")
+        self.btn_import_bundle.clicked.connect(self.import_kaggle_bundle_dialog)
+        side_layout.addWidget(self.btn_import_bundle)
+
         side_layout.addStretch(1)
 
         # Environment status footer in sidebar
         dev = DeviceManager.resolve_device("auto")
-        v4_ok, _ = self.pipeline.model_registry.check_availability("retinexformer_v4")
-        v4_txt = "V4_best_z.pth: Sẵn sàng" if v4_ok else "V4_best_z.pth: Thiếu file"
-        lbl_env = QLabel(f"Thiết bị: {dev.type.upper()}\n{v4_txt}\nChế độ: Offline")
-        lbl_env.setStyleSheet("color: #64748b; font-size: 11px; padding: 6px 4px;")
-        side_layout.addWidget(lbl_env)
+        self.lbl_env = QLabel("")
+        self.lbl_env.setStyleSheet("color: #64748b; font-size: 11px; padding: 6px 4px;")
+        side_layout.addWidget(self.lbl_env)
 
         main_layout.addWidget(sidebar)
 
@@ -124,10 +128,52 @@ class MainWindow(QMainWindow):
         # Status bar
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
+        self._refresh_env_status(dev)
+
+    def _refresh_env_status(self, dev=None) -> None:
+        if dev is None:
+            dev = DeviceManager.resolve_device("auto")
+        v4_ok, _ = self.pipeline.model_registry.check_availability("retinexformer_v4")
+        same_ok, _ = self.pipeline.algorithm_registry.check_availability("same_d04")
+        v4_txt = "V4_best_z.pth: Sẵn sàng" if v4_ok else "V4_best_z.pth: Thiếu file"
+        same_txt = "SAME D04: Chính thức" if same_ok else "SAME D04: Chưa nạp"
+        self.lbl_env.setText(f"Thiết bị: {dev.type.upper()}\n{v4_txt}\n{same_txt}\nChế độ: Offline")
         self.status_bar.showMessage(
-            f"Sẵn sàng | {DeviceManager.describe_device(dev)} | "
-            + ("Đã phát hiện V4_best_z.pth" if v4_ok else "Thiếu V4_best_z.pth — hỗ trợ Identity + SAME hoặc Kiểm chứng kiến trúc")
+            f"Sẵn sàng | {DeviceManager.describe_device(dev)} | {v4_txt} | {same_txt}"
         )
+
+    def import_kaggle_bundle_dialog(self) -> None:
+        fn, _ = QFileDialog.getOpenFileName(
+            self, "Chọn gói triển khai từ Kaggle (.zip)", "", "ZIP Archives (*.zip)"
+        )
+        if not fn:
+            return
+        report = import_kaggle_bundle(fn, project_root=self.project_root, strict_sha256=True)
+        if not report.ok:
+            QMessageBox.critical(
+                self,
+                "Lỗi xác minh gói Kaggle",
+                "Không thể nhập gói tài sản do lỗi bảo mật hoặc sai lệch SHA256:\n• "
+                + "\n• ".join(report.errors),
+            )
+            return
+
+        # Reload workspace availability & import any staged benchmark CSVs
+        self.ws_enhancement._populate_controls()
+        for csv_rel in report.benchmark_csvs:
+            csv_path = self.project_root / csv_rel
+            if csv_path.exists():
+                self.ws_benchmark.import_csv(csv_path, default_record_type="historical")
+        self._refresh_env_status()
+
+        summary_lines = [
+            f"Đã trích xuất an toàn: {report.extracted_file_count} tệp",
+            f"Trạng thái SHA256 V4_best_z.pth: {report.v4_sha256_status}",
+            f"Số tệp đã nạp: {len(report.staged_files)}",
+        ]
+        if report.warnings:
+            summary_lines.append("Cảnh báo:\n• " + "\n• ".join(report.warnings))
+        QMessageBox.information(self, "Đã nhập gói Kaggle", "\n".join(summary_lines))
 
     def _switch_workspace(self, index: int) -> None:
         self.stack.setCurrentIndex(index)
