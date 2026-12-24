@@ -20,7 +20,7 @@ def test_end_to_end_pipeline_and_exports(tmp_path: Path) -> None:
     res = pipeline.run(
         image_rgb=low,
         model_id="identity_passthrough",
-        algorithm_id="same_d04",
+        algorithm_id="same_reference_prototype",
         ground_truth_rgb=gt,
         device_preference="cpu",
     )

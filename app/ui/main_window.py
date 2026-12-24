@@ -161,13 +161,14 @@ class MainWindow(QMainWindow):
         self.ws_enhancement.load_input_path(low_sample, gt_path=gt_sample if gt_sample.exists() else None)
 
         v4_ok, _ = self.pipeline.model_registry.check_availability("retinexformer_v4")
-        if v4_ok:
-            self.ws_enhancement.select_model_and_algorithm("retinexformer_v4", "same_d04")
-        else:
-            # Use identity passthrough + SAME D04 so visual enhancement is meaningful without faking V4 weights
-            self.ws_enhancement.select_model_and_algorithm("identity_passthrough", "same_d04")
+        same_ok, _ = self.pipeline.algorithm_registry.check_availability("same_d04")
+        chosen_model = "retinexformer_v4" if v4_ok else "identity_passthrough"
+        chosen_algo = "same_d04" if same_ok else "same_reference_prototype"
+
+        self.ws_enhancement.select_model_and_algorithm(chosen_model, chosen_algo)
+        if not v4_ok or not same_ok:
             self.status_bar.showMessage(
-                "Chế độ Demo: Thiếu V4_best_z.pth -> chạy trực tiếp Identity + SAME D04 trên ảnh mẫu cục bộ."
+                f"Chế độ Demo: Thiếu tài sản Kaggle -> chạy trực tiếp {chosen_model} + {chosen_algo} (không giả lập V4/SAME chính thức)."
             )
 
         self.ws_enhancement.run_enhancement()

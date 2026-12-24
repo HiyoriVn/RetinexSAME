@@ -334,12 +334,15 @@ class BenchmarkWorkspace(QWidget):
         self.batch_progress.setValue(0)
         self.btn_batch.setEnabled(False)
 
+        same_ok, _ = self.pipeline.algorithm_registry.check_availability("same_d04")
+        algo_id = "same_d04" if same_ok else "same_reference_prototype"
+
         self._batch_worker = BatchEvaluationWorker(
             pipeline=self.pipeline,
             low_dir=Path(low_dir),
             gt_dir=Path(gt_dir) if gt_dir else None,
             model_id=model_id,
-            algorithm_id=self.pipeline.algorithm_registry.default_algorithm_id,
+            algorithm_id=algo_id,
             algorithm_params=None,
             device_preference="auto",
             split_name=f"live:{Path(low_dir).name}",

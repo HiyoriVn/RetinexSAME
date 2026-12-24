@@ -27,16 +27,16 @@ def main() -> int:
     gt = load_image_rgb_float(gt_path) if gt_path.exists() else None
     pipeline = EnhancementPipeline(project_root=PROJECT_ROOT)
 
-    # 1. Identity + SAME D04
+    # 1. Identity + SAME Reference Prototype (authoritative SAME D04 requires Kaggle bundle)
     res_same = pipeline.run(
         image_rgb=low,
         model_id="identity_passthrough",
-        algorithm_id="same_d04",
+        algorithm_id="same_reference_prototype",
         ground_truth_rgb=gt,
         device_preference="cpu",
     )
     print(
-        f"[PASS] Identity + SAME D04: {res_same.total_ms:.1f} ms | "
+        f"[PASS] Identity + SAME Reference Prototype: {res_same.total_ms:.1f} ms | "
         f"MLI={res_same.enhanced_metrics.mli:.4f}, CI={res_same.enhanced_metrics.ci:.4f}, "
         f"H={res_same.enhanced_metrics.entropy:.4f}, AG={res_same.enhanced_metrics.ag:.4f}"
     )

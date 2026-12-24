@@ -1,25 +1,23 @@
-"""SAME / SAME V2.1 D04 adapter with external authoritative module hook and reference prototype.
+"""Authoritative SAME V2.1 D04 adapter strictly separated from the non-authoritative Reference Prototype.
 
-SCIENTIFIC INTEGRITY NOTE:
-- When an authoritative external SAME Python module is supplied via `authoritative_source_path`,
-  this adapter dynamically loads and delegates execution to it.
-- When no external authoritative module is present in the workspace, this adapter executes a
-  transparent, clearly labelled Reference Prototype implementing the documented D04 parameters:
-    - CLAHE clip limit: 6.0
-    - Multiscale gains: (12.0, 6.0, 0.5)
-    - Detail mix: 0.25
-    - Gamma: 0.95
-    - Fusion mode: 'parallel' (or 'sequential')
-    - Alpha: 1.0
-  Every intermediate map returned is genuinely computed by the executed pipeline.
+SCIENTIFIC INTEGRITY SEPARATION:
+1. `AuthoritativeSameD04` (algorithm_id = "same_d04"):
+   - Binds ONLY to the authoritative research files (`same_enhancement.py` / `same_v21.py`)
+     imported from the Kaggle deployment bundle into `algorithms/authoritative/` (or configured path).
+   - NEVER silently falls back to the reference prototype. If the authoritative source files are
+     missing, it explicitly reports unavailable / raises FileNotFoundError.
+2. `SameReferencePrototype` (algorithm_id = "same_reference_prototype"):
+   - Standalone educational / engineering prototype with D04-like parameters.
+   - Explicitly labelled as NOT the final research implementation (`is_authoritative_verified=False`).
 """
 
 from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+import sys
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -28,8 +26,22 @@ from algorithms.base import EnhancementAlgorithm, EnhancementResult
 from core.image_io import float32_to_uint8, uint8_to_float32
 
 
+SAME_D04_DEFAULT_PARAMS: Dict[str, Any] = {
+    "clahe_clip_limit": 6.0,
+    "clahe_tile_grid_size": 8,
+    "gain_fine": 12.0,
+    "gain_medium": 6.0,
+    "gain_coarse": 0.5,
+    "detail_mix": 0.25,
+    "gamma": 0.95,
+    "fusion_mode": "parallel",
+    "alpha": 1.0,
+    "soft_limit_knee": 0.85,
+}
+
+
 def _soft_luminance_limit(l_channel: np.ndarray, knee: float = 0.85) -> np.ndarray:
-    """Smoothly compress highlights above `knee` into [knee, 1.0] to prevent clipping artifacts."""
+    """Smoothly compress highlights above `knee` into [knee, 1.0]."""
     knee = float(np.clip(knee, 0.5, 0.99))
     out = np.maximum(l_channel, 0.0).astype(np.float32)
     mask = out > knee
@@ -40,51 +52,160 @@ def _soft_luminance_limit(l_channel: np.ndarray, knee: float = 0.85) -> np.ndarr
     return np.clip(out, 0.0, 1.0)
 
 
-class SameAdapter(EnhancementAlgorithm):
-    """Structure-Aware Multiscale Enhancement (SAME / SAME V2.1 D04) adapter."""
+class AuthoritativeSameD04(EnhancementAlgorithm):
+    """Authoritative SAME / SAME V2.1 D04 adapter bound strictly to supplied Kaggle research source."""
 
     algorithm_id = "same_d04"
-    display_name = "SAME V2.1 D04 (Parallel Fusion — Reference Prototype)"
+    display_name = "SAME V2.1 D04 (Authoritative Research — Kaggle Bundle)"
     description = (
-        "Structure-Aware Multiscale Enhancement với nhánh CLAHE + tách chi tiết đa tỷ lệ "
-        "có trọng số độ tin cậy cấu trúc, trộn song song/tuần tự và giới hạn sáng mềm."
+        "Thuật toán SAME V2.1 D04 chính thức từ nghiên cứu (same_enhancement.py / same_v21.py). "
+        "Yêu cầu nạp gói tài sản Kaggle; không bao giờ tự thay thế bằng Reference Prototype."
     )
 
-    def __init__(self, authoritative_source_path: Optional[str | Path] = None) -> None:
+    def __init__(
+        self,
+        authoritative_dir: Optional[str | Path] = None,
+        authoritative_source_path: Optional[str | Path] = None,
+        project_root: Optional[Path] = None,
+    ) -> None:
+        self.project_root = project_root or Path(__file__).resolve().parent.parent
+        self.authoritative_dir = (
+            Path(authoritative_dir)
+            if authoritative_dir
+            else (self.project_root / "algorithms" / "authoritative")
+        )
         self.authoritative_source_path = (
             Path(authoritative_source_path) if authoritative_source_path else None
         )
-        self._external_fn = None
-        if self.authoritative_source_path and self.authoritative_source_path.exists():
-            self._load_external_module(self.authoritative_source_path)
-
-    def _load_external_module(self, path: Path) -> None:
-        spec = importlib.util.spec_from_file_location("authoritative_same", str(path))
-        if spec is None or spec.loader is None:
-            raise ImportError(f"Could not load authoritative SAME module from {path}")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        for fn_name in ("apply_same", "same_enhance", "enhance"):
-            if hasattr(module, fn_name):
-                self._external_fn = getattr(module, fn_name)
-                return
-        raise AttributeError(
-            f"Authoritative SAME module {path} must expose one of: apply_same, same_enhance, enhance"
-        )
+        self._callable: Optional[Callable[..., Any]] = None
+        self._loaded_file: Optional[Path] = None
 
     def default_params(self) -> Dict[str, Any]:
-        return {
-            "clahe_clip_limit": 6.0,
-            "clahe_tile_grid_size": 8,
-            "gain_fine": 12.0,
-            "gain_medium": 6.0,
-            "gain_coarse": 0.5,
-            "detail_mix": 0.25,
-            "gamma": 0.95,
-            "fusion_mode": "parallel",
-            "alpha": 1.0,
-            "soft_limit_knee": 0.85,
-        }
+        return dict(SAME_D04_DEFAULT_PARAMS)
+
+    def _locate_source_files(self) -> List[Path]:
+        candidates: List[Path] = []
+        if self.authoritative_source_path:
+            p = (
+                self.authoritative_source_path
+                if self.authoritative_source_path.is_absolute()
+                else self.project_root / self.authoritative_source_path
+            )
+            if p.exists():
+                candidates.append(p)
+        for name in ("same_v21.py", "same_enhancement.py"):
+            p = self.authoritative_dir / name
+            if p.exists() and p not in candidates:
+                candidates.append(p)
+        return candidates
+
+    def check_availability(self) -> Tuple[bool, str]:
+        files = self._locate_source_files()
+        if not files:
+            return (
+                False,
+                f"Chưa nạp mã nguồn SAME chính thức (same_v21.py / same_enhancement.py) vào {self.authoritative_dir}.",
+            )
+        return True, f"Đã phát hiện mã nguồn SAME chính thức: {', '.join(f.name for f in files)}"
+
+    def _load_authoritative_callable(self) -> Callable[..., Any]:
+        if self._callable is not None and self._loaded_file is not None and self._loaded_file.exists():
+            return self._callable
+
+        files = self._locate_source_files()
+        if not files:
+            raise FileNotFoundError(
+                "Không tìm thấy mã nguồn SAME D04 chính thức (same_v21.py / same_enhancement.py) trong "
+                f"{self.authoritative_dir}. Hãy nhập gói tài sản Kaggle (.zip) hoặc chọn riêng "
+                "'SAME Reference Prototype (Non-Authoritative)'."
+            )
+
+        # Ensure authoritative_dir is on sys.path so same_v21.py can import same_enhancement.py
+        auth_dir_str = str(files[0].parent)
+        if auth_dir_str not in sys.path:
+            sys.path.insert(0, auth_dir_str)
+
+        entry_names = (
+            "apply_same_v21",
+            "apply_same_d04",
+            "apply_same",
+            "same_enhance",
+            "enhance",
+        )
+        for path in files:
+            spec = importlib.util.spec_from_file_location(f"authoritative_{path.stem}", str(path))
+            if spec is None or spec.loader is None:
+                continue
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            for fn_name in entry_names:
+                fn = getattr(mod, fn_name, None)
+                if callable(fn):
+                    self._callable = fn
+                    self._loaded_file = path
+                    return fn
+
+        raise AttributeError(
+            f"Đã tìm thấy {[f.name for f in files]} nhưng không có hàm đầu vào chuẩn "
+            f"({', '.join(entry_names)})."
+        )
+
+    def enhance(
+        self,
+        image_rgb: np.ndarray,
+        params: Optional[Dict[str, Any]] = None,
+        original_input_rgb: Optional[np.ndarray] = None,
+    ) -> EnhancementResult:
+        t0 = time.perf_counter()
+        cfg = {**self.default_params(), **(params or {})}
+        fn = self._load_authoritative_callable()
+
+        inp = uint8_to_float32(image_rgb)
+        try:
+            raw_out = fn(inp, **cfg)
+        except TypeError:
+            raw_out = fn(inp)
+
+        if isinstance(raw_out, EnhancementResult):
+            return raw_out
+
+        intermediates: Dict[str, Optional[np.ndarray]] = {}
+        if isinstance(raw_out, dict):
+            out_arr = uint8_to_float32(np.asarray(raw_out.get("output_rgb", raw_out.get("output"))))
+            for k, v in raw_out.items():
+                if k not in ("output_rgb", "output") and isinstance(v, np.ndarray):
+                    intermediates[k] = v
+        elif isinstance(raw_out, tuple):
+            out_arr = uint8_to_float32(np.asarray(raw_out[0]))
+            if len(raw_out) > 1 and isinstance(raw_out[1], dict):
+                intermediates.update(raw_out[1])
+        else:
+            out_arr = uint8_to_float32(np.asarray(raw_out))
+
+        intermediates.setdefault("final_output", out_arr)
+        return EnhancementResult(
+            output_rgb=out_arr,
+            algorithm_id=self.algorithm_id,
+            elapsed_ms=(time.perf_counter() - t0) * 1000.0,
+            params_used=cfg,
+            intermediates=intermediates,
+            warnings=[],
+            is_authoritative_verified=True,
+        )
+
+
+class SameReferencePrototype(EnhancementAlgorithm):
+    """Non-authoritative Reference Prototype kept strictly separated from AuthoritativeSameD04."""
+
+    algorithm_id = "same_reference_prototype"
+    display_name = "SAME Reference Prototype (KHÔNG phải bản nghiên cứu chính thức)"
+    description = (
+        "Bản triển khai tham chiếu tạm thời (Non-Authoritative Prototype) mô phỏng các tham số D04 "
+        "khi chưa nạp same_enhancement.py / same_v21.py từ Kaggle."
+    )
+
+    def default_params(self) -> Dict[str, Any]:
+        return dict(SAME_D04_DEFAULT_PARAMS)
 
     def enhance(
         self,
@@ -95,21 +216,6 @@ class SameAdapter(EnhancementAlgorithm):
         t0 = time.perf_counter()
         cfg = {**self.default_params(), **(params or {})}
 
-        if self._external_fn is not None:
-            ext_out = self._external_fn(uint8_to_float32(image_rgb), **cfg)
-            if isinstance(ext_out, EnhancementResult):
-                return ext_out
-            out_arr = uint8_to_float32(np.asarray(ext_out))
-            return EnhancementResult(
-                output_rgb=out_arr,
-                algorithm_id=self.algorithm_id,
-                elapsed_ms=(time.perf_counter() - t0) * 1000.0,
-                params_used=cfg,
-                intermediates={"final_output": out_arr},
-                is_authoritative_verified=True,
-            )
-
-        # Reference Prototype SAME V2.1 D04
         clip_limit = max(0.1, float(cfg["clahe_clip_limit"]))
         tile = max(2, int(cfg["clahe_tile_grid_size"]))
         gain_fine = float(cfg["gain_fine"])
@@ -128,22 +234,18 @@ class SameAdapter(EnhancementAlgorithm):
         lab = cv2.cvtColor(inp_u8, cv2.COLOR_RGB2LAB)
         l_in = lab[:, :, 0].astype(np.float32) / 255.0
 
-        # 1. Structure & noise estimation on luminance L
         gx = cv2.Sobel(l_in, cv2.CV_32F, 1, 0, ksize=3)
         gy = cv2.Sobel(l_in, cv2.CV_32F, 0, 1, ksize=3)
         grad_mag = np.sqrt(gx * gx + gy * gy)
 
-        # High-frequency residual for local noise estimation
         l_smooth = cv2.GaussianBlur(l_in, (3, 3), sigmaX=0.8)
         residual = np.abs(l_in - l_smooth)
         noise_est = cv2.GaussianBlur(residual, (7, 7), sigmaX=1.5)
         global_sigma = float(np.median(residual) / 0.6745) + 1e-4
 
-        # Structure confidence in [0, 1]: suppresses amplification in flat noisy regions
         snr_proxy = grad_mag / (noise_est + global_sigma + 1e-4)
         structure_conf = np.clip(snr_proxy / (snr_proxy + 1.5), 0.0, 1.0).astype(np.float32)
 
-        # 2. CLAHE branch on Lab L
         clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=(tile, tile))
         l_clahe_u8 = clahe.apply(lab[:, :, 0])
         l_clahe = l_clahe_u8.astype(np.float32) / 255.0
@@ -151,7 +253,6 @@ class SameAdapter(EnhancementAlgorithm):
         lab_clahe[:, :, 0] = l_clahe_u8
         clahe_rgb = uint8_to_float32(cv2.cvtColor(lab_clahe, cv2.COLOR_LAB2RGB))
 
-        # 3. Multiscale Gaussian detail decomposition
         detail_base_l = l_clahe if fusion_mode == "sequential" else l_in
         g_fine = cv2.GaussianBlur(detail_base_l, (0, 0), sigmaX=1.0)
         g_med = cv2.GaussianBlur(detail_base_l, (0, 0), sigmaX=3.0)
@@ -161,7 +262,6 @@ class SameAdapter(EnhancementAlgorithm):
         detail_medium = g_fine - g_med
         detail_coarse = g_med - g_coarse
 
-        # Normalize multiscale gain combination to prevent runaway saturation
         norm_factor = max(1.0, abs(gain_fine) + abs(gain_medium) + abs(gain_coarse))
         raw_detail = (
             gain_fine * detail_fine
@@ -169,21 +269,17 @@ class SameAdapter(EnhancementAlgorithm):
             + gain_coarse * detail_coarse
         ) / norm_factor
 
-        # Structure-aware gated detail boost
         gated_detail = structure_conf * raw_detail
 
-        # 4. Fusion (parallel vs sequential)
         if fusion_mode == "parallel":
             l_detail_branch = np.clip(l_in + gated_detail, 0.0, 1.2)
             l_fused = (1.0 - detail_mix) * l_clahe + detail_mix * l_detail_branch
         else:
             l_fused = l_clahe + detail_mix * gated_detail
 
-        # 5. Gamma & soft luminance limiting
         l_gamma = np.power(np.clip(l_fused, 1e-6, 1.5), gamma)
         l_limited = _soft_luminance_limit(l_gamma, knee=knee)
 
-        # Reconstruct RGB via Lab to preserve chrominance stability
         lab_detail = lab.copy()
         lab_detail[:, :, 0] = float32_to_uint8(np.clip(l_fused, 0.0, 1.0))
         detail_fusion_rgb = uint8_to_float32(cv2.cvtColor(lab_detail, cv2.COLOR_LAB2RGB))
@@ -192,7 +288,6 @@ class SameAdapter(EnhancementAlgorithm):
         lab_soft[:, :, 0] = float32_to_uint8(l_limited)
         soft_limit_rgb = uint8_to_float32(cv2.cvtColor(lab_soft, cv2.COLOR_LAB2RGB))
 
-        # 6. Alpha blend with input
         final_rgb = np.clip((1.0 - alpha) * inp_f + alpha * soft_limit_rgb, 0.0, 1.0).astype(np.float32)
 
         return EnhancementResult(
@@ -225,8 +320,8 @@ class SameAdapter(EnhancementAlgorithm):
                 "final_output": final_rgb,
             },
             warnings=[
-                "Đang chạy SAME D04 ở chế độ Reference Prototype (chưa nạp tệp mã nguồn SAME gốc của nghiên cứu). "
-                "Cấu hình tham số khớp D04 (clip=6, gains=(12,6,0.5), detail_mix=0.25, gamma=0.95, parallel, alpha=1.0)."
+                "NON-AUTHORITATIVE PROTOTYPE: Đây là SAME Reference Prototype (tách biệt với SAME V2.1 D04 chính thức). "
+                "Không sử dụng kết quả này thay cho same_enhancement.py / same_v21.py từ gói nghiên cứu Kaggle."
             ],
             is_authoritative_verified=False,
         )

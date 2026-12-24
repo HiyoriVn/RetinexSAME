@@ -1,10 +1,10 @@
-"""Extensible algorithm registry supporting SAME, classical baselines, and future V6 plugins."""
+"""Extensible algorithm registry supporting authoritative SAME D04, separate Reference Prototype, classical baselines, and V6 plugins."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from algorithms.base import EnhancementAlgorithm
 from algorithms.classical.baselines import (
@@ -15,7 +15,7 @@ from algorithms.classical.baselines import (
     NoOpEnhancement,
 )
 from algorithms.plugins.v6_placeholder import V6AdaptivePlaceholder
-from algorithms.same_adapter import SameAdapter
+from algorithms.same_adapter import AuthoritativeSameD04, SameReferencePrototype
 
 
 class AlgorithmRegistry:
@@ -49,9 +49,15 @@ class AlgorithmRegistry:
                 cfg_map[item["id"]] = item
 
         same_meta = cfg_map.get("same_d04", {})
+        auth_dir = same_meta.get("authoritative_dir")
         auth_path = same_meta.get("authoritative_source_path")
         builtins: List[EnhancementAlgorithm] = [
-            SameAdapter(authoritative_source_path=auth_path),
+            AuthoritativeSameD04(
+                authoritative_dir=(self.project_root / auth_dir) if auth_dir else None,
+                authoritative_source_path=auth_path,
+                project_root=self.project_root,
+            ),
+            SameReferencePrototype(),
             NoOpEnhancement(),
             ClaheLabEnhancement(),
             GammaCorrectionEnhancement(),
@@ -72,3 +78,11 @@ class AlgorithmRegistry:
 
     def get_metadata(self, algorithm_id: str) -> Dict[str, Any]:
         return dict(self._metadata.get(algorithm_id, {}))
+
+    def check_availability(self, algorithm_id: str) -> Tuple[bool, str]:
+        algo = self.get(algorithm_id)
+        if hasattr(algo, "check_availability"):
+            return algo.check_availability()
+        if algorithm_id == "v6_adaptive_placeholder":
+            return False, "Chưa triển khai (Plugin Slot cho V6)"
+        return True, "Sẵn sàng"

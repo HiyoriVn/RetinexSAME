@@ -338,7 +338,7 @@ class EnhancementWorkspace(QWidget):
 
     def _on_algo_changed(self) -> None:
         algo_id = self.cmb_algo.currentData()
-        self.same_params_widget.setVisible(algo_id == "same_d04")
+        self.same_params_widget.setVisible(algo_id in ("same_d04", "same_reference_prototype"))
 
     def _reset_same_d04(self) -> None:
         self.spn_clip.setValue(6.0)
@@ -351,7 +351,7 @@ class EnhancementWorkspace(QWidget):
         self.spn_alpha.setValue(1.0)
 
     def _collect_algo_params(self) -> Dict[str, Any]:
-        if self.cmb_algo.currentData() == "same_d04":
+        if self.cmb_algo.currentData() in ("same_d04", "same_reference_prototype"):
             return {
                 "clahe_clip_limit": self.spn_clip.value(),
                 "gain_fine": self.spn_g_fine.value(),
