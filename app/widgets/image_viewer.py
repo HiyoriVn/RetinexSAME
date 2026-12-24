@@ -54,6 +54,7 @@ class _SyncGraphicsView(QGraphicsView):
         self._lab_l_norm: Optional[np.ndarray] = None
         self._zoom_factor: float = 1.0
         self._syncing: bool = False
+        self._user_zoomed: bool = False
 
     def set_image(self, image: Optional[np.ndarray]) -> None:
         if image is None:
@@ -76,11 +77,18 @@ class _SyncGraphicsView(QGraphicsView):
         pm = numpy_to_qpixmap(self._raw_rgb_u8)
         self._pixmap_item.setPixmap(pm)
         self._scene.setSceneRect(0, 0, pm.width(), pm.height())
+        self._user_zoomed = False
         self.fit_to_view()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if not self._user_zoomed and not self._pixmap_item.pixmap().isNull():
+            self.fit_to_view()
 
     def fit_to_view(self) -> None:
         if self._pixmap_item.pixmap().isNull():
             return
+        self._user_zoomed = False
         self.resetTransform()
         self.fitInView(self._pixmap_item, Qt.AspectRatioMode.KeepAspectRatio)
         self._zoom_factor = self.transform().m11()
@@ -88,6 +96,7 @@ class _SyncGraphicsView(QGraphicsView):
     def reset_zoom_1to1(self) -> None:
         if self._pixmap_item.pixmap().isNull():
             return
+        self._user_zoomed = True
         self.resetTransform()
         self._zoom_factor = 1.0
         self._emit_view_changed()

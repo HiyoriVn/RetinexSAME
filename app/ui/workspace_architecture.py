@@ -230,20 +230,25 @@ class _ClickableBlockItem(QGraphicsRectItem):
         self.spec = spec
         self._on_click = on_click
         self.setBrush(QBrush(QColor(spec.color)))
-        pen = QPen(QColor("#94a3b8"), 1.5)
+        pen = QPen(QColor("#cbd5e1"), 1.6)
         if spec.category == "conceptual":
             pen.setStyle(Qt.PenStyle.DashLine)
         self.setPen(pen)
         self.setAcceptHoverEvents(True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
-        text = QGraphicsTextItem(spec.title, self)
-        text.setDefaultTextColor(QColor("#f8fafc"))
+    def paint(self, painter: QPainter, option, widget=None) -> None:
+        super().paint(painter, option, widget)
+        painter.setPen(QColor("#f8fafc"))
         font = QFont("DejaVu Sans", 8)
         font.setBold(True)
-        text.setFont(font)
-        text.setTextWidth(spec.w - 8)
-        text.setPos(spec.x + 4, spec.y + 8)
+        painter.setFont(font)
+        text_rect = self.rect().adjusted(6, 4, -6, -4)
+        painter.drawText(
+            text_rect,
+            Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
+            self.spec.title,
+        )
 
     def mousePressEvent(self, event) -> None:
         self._on_click(self.spec)

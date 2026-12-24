@@ -97,9 +97,11 @@ class EnhancementWorkspace(QWidget):
         ctrl_layout.addWidget(io_group)
 
         # 2. Model & Device Group
-        model_group = QGroupBox("2. Mô hình Backbone & Thiết bị")
+        model_group = QGroupBox("2. Mô hình Backbone && Thiết bị")
         model_form = QFormLayout(model_group)
         self.cmb_model = QComboBox()
+        self.cmb_model.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_model.setMinimumContentsLength(18)
         self.cmb_model.currentIndexChanged.connect(self._on_model_changed)
         model_form.addRow("Mô hình:", self.cmb_model)
 
@@ -113,6 +115,8 @@ class EnhancementWorkspace(QWidget):
         model_form.addRow(self.btn_browse_ckpt)
 
         self.cmb_device = QComboBox()
+        self.cmb_device.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_device.setMinimumContentsLength(18)
         model_form.addRow("Thiết bị:", self.cmb_device)
         ctrl_layout.addWidget(model_group)
 
@@ -120,6 +124,8 @@ class EnhancementWorkspace(QWidget):
         algo_group = QGroupBox("3. Thuật toán tăng cường (SAME / Cổ điển)")
         algo_layout = QVBoxLayout(algo_group)
         self.cmb_algo = QComboBox()
+        self.cmb_algo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_algo.setMinimumContentsLength(18)
         self.cmb_algo.currentIndexChanged.connect(self._on_algo_changed)
         algo_layout.addWidget(self.cmb_algo)
 
@@ -182,7 +188,7 @@ class EnhancementWorkspace(QWidget):
         ctrl_layout.addWidget(algo_group)
 
         # 4. Execution Group
-        run_group = QGroupBox("4. Thực thi & Xuất kết quả")
+        run_group = QGroupBox("4. Thực thi && Xuất kết quả")
         run_layout = QVBoxLayout(run_group)
         exec_row = QHBoxLayout()
         self.btn_run = QPushButton("Chạy tăng cường")
