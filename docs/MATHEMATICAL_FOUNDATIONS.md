@@ -40,8 +40,9 @@ Cho đặc trưng đầu vào $X \in \mathbb{R}^{HW \times C}$ và đặc trưng
 ## 3. Bộ chỉ số đánh giá khoa học (Verified in `core/metrics.py`)
 
 ### Quy ước kênh độ sáng
-Ảnh RGB `uint8` được chuyển qua `cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)`. Kênh $L_{\text{u8}} \in [0, 255]$ được chuẩn hóa:
-$$L(y, x) = \frac{L_{\text{u8}}(y, x)}{255.0} \in [0, 1]$$
+Ảnh RGB chuẩn hóa về `float64` trong `[0, 1]` được chuyển sang không gian CIE Lab bằng **`skimage.color.rgb2lab`** (không thay thế bằng OpenCV Lab). Kênh $L^* \in [0, 100]$ được chuẩn hóa:
+$$L(y, x) = \frac{L^*(y, x)}{100.0} \in [0, 1]$$
+> **Lưu ý xác minh:** Không khẳng định tương đương số học tuyệt đối với bộ đánh giá Kaggle cho đến khi `competition_metrics.py` được nạp từ gói triển khai và kiểm thử hồi quy.
 
 ### 3.1. Mean Luminance Index (MLI)
 $$\text{MLI} = \frac{1}{HW} \sum_{y=0}^{H-1} \sum_{x=0}^{W-1} L(y, x)$$

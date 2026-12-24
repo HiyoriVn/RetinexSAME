@@ -24,33 +24,31 @@ Tài liệu xác minh tính đúng đắn khoa học cho từng thuật toán, c
 
 ---
 
-## 2. SAME V2.1 D04 (`algorithms/same_adapter.py`)
+## 2. SAME V2.1 D04 vs. SAME Reference Prototype (`algorithms/same_adapter.py`)
 
-- **Mathematical Formulation (Reference Prototype D04):**
-  - Chuyển sang không gian CIE Lab, tách kênh độ sáng $L \in [0, 1]$.
-  - Ước lượng gradient Sobel $|G|$ và nhiễu cục bộ $\hat{\sigma}$ để tạo bản đồ độ tin cậy cấu trúc $C_{\text{struct}} \in [0, 1]$.
-  - Nhánh CLAHE: `clipLimit=6.0`, `tileGridSize=(8, 8)`.
-  - Nhánh chi tiết đa tỷ lệ Gaussian ($\sigma = 1, 3, 9$): $D_{\text{raw}} = (12 D_{\text{fine}} + 6 D_{\text{med}} + 0.5 D_{\text{coarse}}) / 18.5$, nhân cổng $C_{\text{struct}} \odot D_{\text{raw}}$.
-  - Trộn song song (`parallel`): $L_{\text{fused}} = (1 - 0.25) L_{\text{clahe}} + 0.25 (L + C_{\text{struct}} \odot D_{\text{raw}})$.
-  - Chỉnh Gamma (`0.95`), giới hạn sáng mềm (`knee=0.85`), hòa trộn `alpha=1.0`.
-- **Verification Procedure:** `tests/test_algorithms.py` kiểm tra toàn bộ tham số D04, chế độ `parallel` vs `sequential`, `alpha=0.0` trả về ảnh gốc, và sự tồn tại thực của 11 bản đồ trung gian.
-- **Known Limitations:** Chưa có tệp mã nguồn SAME gốc của nghiên cứu trong workspace để đối chiếu bit-for-bit. `SameAdapter` đánh dấu rõ `is_authoritative_verified=False` và hỗ trợ nạp trực tiếp mã nguồn gốc qua `authoritative_source_path`.
+- **Strict Architectural Separation:**
+  - `AuthoritativeSameD04` (`algorithm_id="same_d04"`): Binds **exclusively** to the authoritative research files (`same_enhancement.py` / `same_v21.py`) imported from the Kaggle deployment bundle into `algorithms/authoritative/`. Never silently falls back to the prototype; raises `FileNotFoundError` when absent.
+  - `SameReferencePrototype` (`algorithm_id="same_reference_prototype"`): Standalone non-authoritative prototype simulating D04 parameters (`clip=6, gains=(12,6,0.5), detail_mix=0.25, gamma=0.95, parallel, alpha=1.0`), explicitly tagged `is_authoritative_verified=False`.
+- **Verification Procedure:** `tests/test_algorithms.py` verifies both strict failure of `AuthoritativeSameD04` without supplied source, dynamic binding when `same_v21.py` is supplied, and parameter handling of `SameReferencePrototype`.
+- **Known Limitations:** Authoritative SAME D04 numerical verification is **BLOCKED** until `same_enhancement.py`, `same_v21.py`, and reference inference outputs are imported from the Kaggle ZIP bundle.
 
 ---
 
 ## 3. Competition Metric Evaluator (`core/metrics.py`)
 
-- **Conventions:**
-  - OpenCV `COLOR_RGB2LAB`, `L = lab[:, :, 0].astype(float64) / 255.0`.
-  - `MLI = mean(L)`, `CI = std(L, ddof=0)`.
-  - `Entropy`: Shannon entropy trên histogram 256 mức của `L_u8`.
-  - `AG`: sai phân góc trên-trái `dx = L[:-1, 1:] - L[:-1, :-1]`, `dy = L[1:, :-1] - L[:-1, :-1]`, `mean(sqrt((dx^2 + dy^2)/2))`.
-  - `PSNR, SSIM, MAE, MSE, Error Map`: chỉ tính khi cung cấp Ground Truth.
-  - `Z-Reference`: gắn nhãn rõ là Fixed-Reference Research Score.
+- **Conventions (Aligned with Kaggle Evaluator Specification; Parity NOT Yet Claimed):**
+  - Uses `skimage.color.rgb2lab` on RGB float64 images normalized to `[0.0, 1.0]` (NOT OpenCV Lab):
+    - `L_norm = np.clip(rgb2lab(rgb_f64)[:, :, 0] / 100.0, 0.0, 1.0)`
+    - `L_u8 = np.rint(L_norm * 255.0).astype(np.uint8)` for 256-bin histogram entropy.
+  - `MLI = mean(L_norm)`, `CI = std(L_norm, ddof=0)`.
+  - `Entropy`: Shannon entropy (bits) on 256-bin histogram of `L_u8`.
+  - `AG`: shared upper-left finite differences `dx = L[:-1, 1:] - L[:-1, :-1]`, `dy = L[1:, :-1] - L[:-1, :-1]`, `mean(sqrt((dx^2 + dy^2)/2))`.
+  - `PSNR, SSIM, MAE, MSE, Error Map`: computed ONLY when Ground Truth is supplied.
+  - `Z-Reference`: explicitly labelled as Fixed-Reference Research Score; `MetricReport.evaluator_parity_verified = False`.
 - **Numerical Examples Verified in `tests/test_metrics.py`:**
-  - Ảnh đồng nhất: `CI = 0.0`, `Entropy = 0.0`, `AG = 0.0`.
-  - Hai ảnh giống hệt nhau: `PSNR = inf`, `SSIM = 1.0`, `MSE = 0.0`, `MAE = 0.0`.
-  - Phân bố 2 mức đồng xác suất → `Entropy = 1.0 bit`; 256 mức đều → `Entropy = 8.0 bits`.
-  - Ma trận chuẩn `[[0, 0.2, 0.4], [0.3, 0.5, 0.7]]` → `AG = sqrt(0.065) = 0.25495097567963926`.
-  - Ma trận `[0, 1, 0, 1]` → `MLI = 0.5`, `CI (ddof=0) = 0.5`.
-- **Known Limitations:** Đối chiếu trực tiếp với tệp evaluator gốc của cuộc thi đang ở trạng thái **PENDING** do tệp evaluator bên ngoài chưa có trong workspace.
+  - Constant image: `CI = 0.0`, `Entropy = 0.0`, `AG = 0.0`.
+  - Identical images: `PSNR = inf`, `SSIM = 1.0`, `MSE = 0.0`, `MAE = 0.0`.
+  - Known entropy: 2 equiprobable levels → `1.0 bit`; 256 uniform levels → `8.0 bits`.
+  - Known AG matrix `[[0, 0.2, 0.4], [0.3, 0.5, 0.7]]` → `sqrt(0.065) = 0.25495097567963926`.
+  - Direct verification against `skimage.color.rgb2lab(rgb_f64)[:, :, 0] / 100.0`.
+- **Known Limitations:** Numerical equivalence with the authoritative Kaggle evaluator is **NOT claimed** until `competition_metrics.py` is imported via the Kaggle deployment bundle and verified by `core/bundle_regression.py`.
