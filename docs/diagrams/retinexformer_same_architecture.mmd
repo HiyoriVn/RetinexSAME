@@ -1,0 +1,16 @@
+flowchart LR
+    IN["Input Low-Light RGB<br/>[B, 3, H, W]<br/>(Reflect Pad to H%4=0, W%4=0)"] --> EST["Illumination_Estimator<br/>concat([I, mean_c]) -> [B,4,H,W]<br/>Conv1x1(4->40)<br/>Conv5x5(40->40, groups=4) -> illu_fea<br/>Conv1x1(40->3) -> illu_map"]
+    IN --> ORF_MUL["ORF Illumination Multiplication<br/>I_lu = I * illu_map + I<br/>[B, 3, H, W]"]
+    EST -->|"illu_map [B,3,H,W]"| ORF_MUL
+    ORF_MUL --> EMB["Denoiser.embedding<br/>Conv3x3(3->40)<br/>[B, 40, H, W]"]
+    EMB --> ENC0["Encoder L0<br/>IGAB(dim=40, heads=1, blocks=1)<br/>Down Conv4x4_s2 -> [B,80,H/2,W/2]"]
+    EST -->|"illu_fea [B,40,H,W]"| ENC0
+    ENC0 --> ENC1["Encoder L1<br/>IGAB(dim=80, heads=2, blocks=2)<br/>Down Conv4x4_s2 -> [B,160,H/4,W/4]"]
+    ENC1 --> BN["Bottleneck (IGT)<br/>IGAB(dim=160, heads=4, blocks=2)<br/>[B, 160, H/4, W/4]"]
+    BN --> DEC0["Decoder L1<br/>ConvTranspose2d(160->80)<br/>Concat Skip + Conv1x1(160->80)<br/>IGAB(dim=80, heads=2, blocks=2)"]
+    ENC1 -.->|"Skip [B,80,H/2,W/2]"| DEC0
+    DEC0 --> DEC1["Decoder L0<br/>ConvTranspose2d(80->40)<br/>Concat Skip + Conv1x1(80->40)<br/>IGAB(dim=40, heads=1, blocks=1)"]
+    ENC0 -.->|"Skip [B,40,H,W]"| DEC1
+    DEC1 --> MAP["Denoiser.mapping<br/>Conv3x3(40->3) + Residual I_lu<br/>Crop to (orig_H, orig_W)"]
+    MAP --> SAME["SAME V2.1 D04 (Post-Processing)<br/>Lab L: Parallel CLAHE(clip=6) +<br/>Structure-Aware Multiscale Detail (12,6,0.5)<br/>detail_mix=0.25, gamma=0.95, SoftLimit, alpha=1.0"]
+    SAME --> OUT["Final Enhanced RGB<br/>[H, W, 3] in [0, 1]"]
