@@ -1,0 +1,2 @@
+asset_name,version,original_location,kaggle_dataset_slug,sha256,file_size_bytes,dependencies,training_or_evaluation_split,experiment_purpose,current_status,required_for_final_product
+# Populate with verified local/Kaggle backup archives once accessible. Do not invent unverified entries.

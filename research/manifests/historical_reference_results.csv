@@ -1,0 +1,3 @@
+method,split,num_images,MLI,CI,Entropy,AG,PSNR,SSIM,Z_Reference,record_type,notes
+V4 + SAME D04,validation,69,0.546478,0.266815,7.678695,0.085866,14.834875,0.476608,3.189626,historical,Historical reference result from project research brief (LOL-v2 Real val=69)
+V4 + SAME D04,test,100,0.550856,0.274464,7.682852,0.139240,12.558703,0.410407,3.669304,historical,Historical reference result from project research brief (LOL-v2 Real test=100)

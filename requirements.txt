@@ -1,0 +1,19 @@
+# Core GUI
+PySide6>=6.7.0,<7.0.0
+
+# Deep Learning (install CUDA build on Windows GPU machines if desired)
+torch>=2.2.0
+torchvision>=0.17.0
+einops>=0.7.0
+
+# Computer Vision & Numerical Computing
+numpy>=1.26.0,<3.0.0
+opencv-python-headless>=4.9.0
+Pillow>=10.2.0
+scikit-image>=0.22.0
+
+# Scientific Visualization
+matplotlib>=3.8.0
+
+# Testing
+pytest>=8.0.0

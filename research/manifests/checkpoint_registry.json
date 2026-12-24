@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "last_audited": "2026-12-24",
+  "checkpoints": [
+    {
+      "asset_name": "V4_best_z.pth",
+      "version": "V4",
+      "original_location": "External / Kaggle research workspace (not present in VM)",
+      "kaggle_dataset_slug": "UNVERIFIED_NOT_ACCESSIBLE",
+      "sha256": "fdd3c73bca95bd092cb1c9798eae9addf30e26cc6c7bc4774a829fd6224b29fe",
+      "file_size_bytes": null,
+      "dependencies": ["torch", "einops", "models/retinexformer_arch.py"],
+      "training_or_evaluation_split": "LOL-v2 Real (evaluated on val=69 and test=100)",
+      "experiment_purpose": "Current competition candidate backbone (V4 + SAME D04)",
+      "current_status": "missing_locally",
+      "required_for_final_product": true
+    },
+    {
+      "asset_name": "retinexformer_baseline.pth",
+      "version": "Baseline",
+      "original_location": "caiyuanhao1998/Retinexformer pretrained weights",
+      "kaggle_dataset_slug": "N/A",
+      "sha256": null,
+      "file_size_bytes": null,
+      "dependencies": ["torch", "einops", "models/retinexformer_arch.py"],
+      "training_or_evaluation_split": "LOL-v2 Real",
+      "experiment_purpose": "Original Retinexformer pretrained baseline comparison",
+      "current_status": "missing_locally",
+      "required_for_final_product": false
+    },
+    {
+      "asset_name": "V6_candidate.pth",
+      "version": "V6",
+      "original_location": "Under development",
+      "kaggle_dataset_slug": "PENDING",
+      "sha256": null,
+      "file_size_bytes": null,
+      "dependencies": ["algorithms/plugins/v6_placeholder.py"],
+      "training_or_evaluation_split": "TBD",
+      "experiment_purpose": "Future input-guided detail recovery and adaptive enhancement",
+      "current_status": "not_implemented",
+      "required_for_final_product": false
+    }
+  ]
+}

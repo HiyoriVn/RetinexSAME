@@ -1,0 +1,75 @@
+{
+  "default_algorithm": "same_d04",
+  "algorithms": [
+    {
+      "id": "same_d04",
+      "display_name": "SAME V2.1 D04 (Parallel Fusion — Reference Prototype)",
+      "family": "same",
+      "default_params": {
+        "clahe_clip_limit": 6.0,
+        "clahe_tile_grid_size": 8,
+        "gain_fine": 12.0,
+        "gain_medium": 6.0,
+        "gain_coarse": 0.5,
+        "detail_mix": 0.25,
+        "gamma": 0.95,
+        "fusion_mode": "parallel",
+        "alpha": 1.0,
+        "soft_limit_knee": 0.85
+      },
+      "authoritative_source_path": null,
+      "verification_status": "reference_prototype_awaiting_authoritative_same_source"
+    },
+    {
+      "id": "none",
+      "display_name": "Không hậu xử lý (Backbone Only)",
+      "family": "none",
+      "default_params": {},
+      "verification_status": "verified"
+    },
+    {
+      "id": "classical_clahe",
+      "display_name": "CLAHE (Lab Luminance)",
+      "family": "classical",
+      "default_params": {
+        "clip_limit": 3.0,
+        "tile_grid_size": 8
+      },
+      "verification_status": "verified"
+    },
+    {
+      "id": "classical_gamma",
+      "display_name": "Gamma Correction",
+      "family": "classical",
+      "default_params": {
+        "gamma": 0.5
+      },
+      "verification_status": "verified"
+    },
+    {
+      "id": "classical_hist_eq",
+      "display_name": "Histogram Equalization (Lab Luminance)",
+      "family": "classical",
+      "default_params": {},
+      "verification_status": "verified"
+    },
+    {
+      "id": "classical_msr",
+      "display_name": "Multi-Scale Retinex (MSR)",
+      "family": "classical",
+      "default_params": {
+        "sigma_fine": 15.0,
+        "sigma_medium": 80.0,
+        "sigma_coarse": 250.0
+      },
+      "verification_status": "verified"
+    },
+    {
+      "id": "v6_adaptive_placeholder",
+      "display_name": "V6 Adaptive Enhancement (Chưa triển khai / Plugin Slot)",
+      "family": "plugin",
+      "default_params": {},
+      "verification_status": "not_implemented"
+    }
+  ]
+}

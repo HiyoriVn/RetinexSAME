@@ -1,0 +1,89 @@
+{
+  "default_model": "retinexformer_v4",
+  "models": [
+    {
+      "id": "retinexformer_v4",
+      "display_name": "Retinexformer V4 (Competition Candidate)",
+      "family": "retinexformer",
+      "version": "V4",
+      "description": "Trained Retinexformer V4 checkpoint (V4_best_z.pth) with 1-stage ORF + 2-level IGT (n_feat=40, num_blocks=[1,2,2]).",
+      "checkpoint_path": "models/checkpoints/V4_best_z.pth",
+      "expected_sha256": "fdd3c73bca95bd092cb1c9798eae9addf30e26cc6c7bc4774a829fd6224b29fe",
+      "arch_params": {
+        "in_channels": 3,
+        "out_channels": 3,
+        "n_feat": 40,
+        "stage": 1,
+        "num_blocks": [1, 2, 2]
+      },
+      "pad_factor": 4,
+      "required_for_demo": true,
+      "status": "awaiting_checkpoint"
+    },
+    {
+      "id": "retinexformer_baseline",
+      "display_name": "Retinexformer Pretrained Baseline",
+      "family": "retinexformer",
+      "version": "Baseline",
+      "description": "Original Retinexformer pretrained baseline (LOL-v2 Real). Supply official pretrained checkpoint to enable.",
+      "checkpoint_path": "models/checkpoints/retinexformer_baseline.pth",
+      "expected_sha256": null,
+      "arch_params": {
+        "in_channels": 3,
+        "out_channels": 3,
+        "n_feat": 40,
+        "stage": 1,
+        "num_blocks": [1, 2, 2]
+      },
+      "pad_factor": 4,
+      "required_for_demo": false,
+      "status": "awaiting_checkpoint"
+    },
+    {
+      "id": "retinexformer_untrained_verify",
+      "display_name": "Retinexformer Architecture Verification (UNTRAINED / DEMO)",
+      "family": "retinexformer",
+      "version": "ArchVerify",
+      "description": "Deterministic seed initialization of official RetinexFormer(n_feat=40, stage=1, num_blocks=[1,2,2]) solely for verifying forward pass and live tensor shapes when V4_best_z.pth is absent. NOT a trained enhancement model.",
+      "checkpoint_path": null,
+      "expected_sha256": null,
+      "arch_params": {
+        "in_channels": 3,
+        "out_channels": 3,
+        "n_feat": 40,
+        "stage": 1,
+        "num_blocks": [1, 2, 2]
+      },
+      "pad_factor": 4,
+      "allow_untrained": true,
+      "required_for_demo": false,
+      "status": "verified_architecture_only"
+    },
+    {
+      "id": "identity_passthrough",
+      "display_name": "Không dùng Backbone (Identity Passthrough)",
+      "family": "identity",
+      "version": "1.0",
+      "description": "Bypasses neural backbone to apply SAME or classical enhancement directly on the input image.",
+      "checkpoint_path": null,
+      "expected_sha256": null,
+      "arch_params": {},
+      "pad_factor": 1,
+      "required_for_demo": true,
+      "status": "ready"
+    },
+    {
+      "id": "v6_placeholder",
+      "display_name": "V6 Input-Guided Detail Recovery (Chưa triển khai / Plugin Slot)",
+      "family": "v6_plugin",
+      "version": "V6-dev",
+      "description": "Future input-guided detail recovery and adaptive enhancement model. Not implemented or validated until actual source and checkpoint are supplied.",
+      "checkpoint_path": "models/checkpoints/V6_placeholder.pth",
+      "expected_sha256": null,
+      "arch_params": {},
+      "pad_factor": 4,
+      "required_for_demo": false,
+      "status": "not_implemented"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "last_audited": "2026-12-24",
+  "datasets": [
+    {
+      "asset_name": "LOL-v2 Real",
+      "version": "v2-real",
+      "original_location": "External (not committed to repository)",
+      "kaggle_dataset_slug": "UNVERIFIED_NOT_ACCESSIBLE",
+      "sha256": null,
+      "file_size_bytes": null,
+      "dependencies": [],
+      "training_or_evaluation_split": "train / val (69 images) / test (100 images)",
+      "experiment_purpose": "Primary training and evaluation benchmark for Retinexformer V1-V4 and SAME D04",
+      "current_status": "external_not_bundled",
+      "required_for_final_product": false
+    },
+    {
+      "asset_name": "Local Offline Demo Samples",
+      "version": "1.0",
+      "original_location": "samples/",
+      "kaggle_dataset_slug": "N/A",
+      "sha256": "computed_at_generation",
+      "file_size_bytes": null,
+      "dependencies": ["samples/generate_samples.py"],
+      "training_or_evaluation_split": "demo_only",
+      "experiment_purpose": "Deterministic synthetic low-light scenes and paired ground truth for offline demo and automated tests",
+      "current_status": "bundled",
+      "required_for_final_product": true
+    }
+  ]
+}

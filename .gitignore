@@ -1,0 +1,47 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Credentials & secrets
+kaggle.json
+.env
+*.pem
+*.key
+secrets/
+
+# Model checkpoints & large research archives (tracked via SHA256 manifests)
+models/checkpoints/*.pth
+models/checkpoints/*.pt
+models/checkpoints/*.ckpt
+models/checkpoints/*.onnx
+models/checkpoints/*.safetensors
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Large datasets
+datasets/
+LOL-v2/
+LOLv2/
+
+# Local exports / build outputs
+exports/
+dist/
+build/
+*.spec
