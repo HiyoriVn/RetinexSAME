@@ -69,6 +69,7 @@ class AuthoritativeSameD04(EnhancementAlgorithm):
         project_root: Optional[Path] = None,
     ) -> None:
         self.project_root = project_root or Path(__file__).resolve().parent.parent
+        self._explicit_dir = authoritative_dir is not None
         self.authoritative_dir = (
             Path(authoritative_dir)
             if authoritative_dir
@@ -93,7 +94,10 @@ class AuthoritativeSameD04(EnhancementAlgorithm):
             )
             if p.exists():
                 candidates.append(p)
-        for base_dir in (self.authoritative_dir, self.project_root / "algorithms" / "v6_research"):
+        search_dirs = [self.authoritative_dir]
+        if not self._explicit_dir:
+            search_dirs.append(self.project_root / "algorithms" / "v6_research")
+        for base_dir in search_dirs:
             for name in ("same_v21.py", "same_enhancement.py"):
                 p = base_dir / name
                 if p.exists() and p not in candidates:
@@ -163,38 +167,37 @@ class AuthoritativeSameD04(EnhancementAlgorithm):
         fn = self._load_authoritative_callable()
 
         inp = uint8_to_float32(image_rgb)
-        inp_u8 = float32_to_uint8(inp)
-        # Map canonical frozen D04_config.json keys for same_v21
-        same_v21_kwargs = {
-            "clip_limit": float(cfg.get("clip_limit", cfg.get("clahe_clip_limit", 6.0))),
-            "alpha": float(cfg.get("alpha", 1.0)),
-            "contrast_min_weight": float(cfg.get("contrast_min_weight", 0.3)),
-            "gains": list(
-                cfg.get(
-                    "gains",
-                    [
-                        float(cfg.get("gain_fine", 12.0)),
-                        float(cfg.get("gain_medium", 6.0)),
-                        float(cfg.get("gain_coarse", 0.5)),
-                    ],
-                )
-            ),
-            "noise_strength": float(cfg.get("noise_strength", 1.0)),
-            "min_gain": float(cfg.get("min_gain", 0.1)),
-            "structure_gamma": float(cfg.get("structure_gamma", 0.8)),
-            "detail_mix": float(cfg.get("detail_mix", 0.25)),
-            "fusion_mode": str(cfg.get("fusion_mode", "parallel")),
-            "gamma": float(cfg.get("gamma", 0.95)),
-            "sigmas": list(cfg.get("sigmas", [0.7, 1.5, 3.0])),
-            "return_maps": True,
-        }
-        try:
+        if getattr(fn, "__name__", "") == "same_v21":
+            inp_u8 = float32_to_uint8(inp)
+            same_v21_kwargs = {
+                "clip_limit": float(cfg.get("clip_limit", cfg.get("clahe_clip_limit", 6.0))),
+                "alpha": float(cfg.get("alpha", 1.0)),
+                "contrast_min_weight": float(cfg.get("contrast_min_weight", 0.3)),
+                "gains": list(
+                    cfg.get(
+                        "gains",
+                        [
+                            float(cfg.get("gain_fine", 12.0)),
+                            float(cfg.get("gain_medium", 6.0)),
+                            float(cfg.get("gain_coarse", 0.5)),
+                        ],
+                    )
+                ),
+                "noise_strength": float(cfg.get("noise_strength", 1.0)),
+                "min_gain": float(cfg.get("min_gain", 0.1)),
+                "structure_gamma": float(cfg.get("structure_gamma", 0.8)),
+                "detail_mix": float(cfg.get("detail_mix", 0.25)),
+                "fusion_mode": str(cfg.get("fusion_mode", "parallel")),
+                "gamma": float(cfg.get("gamma", 0.95)),
+                "sigmas": list(cfg.get("sigmas", [0.7, 1.5, 3.0])),
+                "return_maps": True,
+            }
             raw_out = fn(inp_u8, **same_v21_kwargs)
-        except TypeError:
+        else:
             try:
-                raw_out = fn(inp_u8, **cfg)
+                raw_out = fn(inp, **cfg)
             except TypeError:
-                raw_out = fn(inp_u8)
+                raw_out = fn(inp)
 
         if isinstance(raw_out, EnhancementResult):
             return raw_out
