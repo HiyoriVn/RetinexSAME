@@ -1,0 +1,198 @@
+{
+  "paired_bootstrap.csv": {
+    "sha256": "1ecca7f2264354d94ce132aa4cadccf98c126068ba1ce32714e9c503277b4cef",
+    "bytes": 2900
+  },
+  "test_metrics_per_image.csv": {
+    "sha256": "1f9cd1993f6b424b7c7f5fbd307279320efeb57e7754526e3aa1e8ec01027858",
+    "bytes": 248037
+  },
+  "conditional_comparison.csv": {
+    "sha256": "36821865260454bae6c98f291e8009e4c6ae8ff327615d5225b6f9a1e0d2dfea",
+    "bytes": 2368
+  },
+  "runtime_summary.csv": {
+    "sha256": "edc0ca5d11b3581f3152e910e162d304dbc0fe3dc5f4dc5bf5d5245bd4feb506",
+    "bytes": 281
+  },
+  "test_cache_manifest.json": {
+    "sha256": "b75c1ba009d386068cde6dd96bf3b3f89086d85ea53f6776fbcf89cfa22dfb20",
+    "bytes": 8278
+  },
+  "pareto.csv": {
+    "sha256": "40587e476b9c9566f3f5d26741c5aa54d2a449c2050fe9557af958513eb5ac36",
+    "bytes": 2143
+  },
+  "candidate_registry.csv": {
+    "sha256": "133fe8170d4727473c190a36ddfd53e14784dd38b4d1c7804adbeb290db65744",
+    "bytes": 385
+  },
+  "visual_selection.json": {
+    "sha256": "eb871f75e735b361c1a3b5219990e6b436c1b94553633d4504b3579f3d98eb2a",
+    "bytes": 218
+  },
+  "FINAL_RESULTS.csv": {
+    "sha256": "40587e476b9c9566f3f5d26741c5aa54d2a449c2050fe9557af958513eb5ac36",
+    "bytes": 2143
+  },
+  "source_hashes.json": {
+    "sha256": "90e388aba1413e807047891460046cacc4b01eaf34bead491bf1f1f21b6318ee",
+    "bytes": 18418
+  },
+  "test_metrics_summary.csv": {
+    "sha256": "60861b3e7e71dfce2a00353db60b22ae8cf7c48143c0d613daabad3e2d2cc2cf",
+    "bytes": 9049
+  },
+  "FINAL_RESEARCH_REPORT.md": {
+    "sha256": "4b4edc3984618d5209de7cd2423e5d310b99a129e7107186bed577a37b5c1341",
+    "bytes": 1612
+  },
+  "validation_regression.csv": {
+    "sha256": "f591c5bb7cfaf4ff379533de3c19525e866fed940013bc5c95477fd7b402ec7c",
+    "bytes": 98692
+  },
+  "validation_regression_summary.csv": {
+    "sha256": "c8efb8ec51b20f831b3315008b87f09d03eea8b81d36acc946e30eb7115ca861",
+    "bytes": 1735
+  },
+  "figures/comparison_00734.png": {
+    "sha256": "de7bc7c3383483b68fcc37cc0118b308dbb0ed09ae8da17fb03eb360f1d75928",
+    "bytes": 3984554
+  },
+  "figures/comparison_00741.png": {
+    "sha256": "30635af38fa4b31aaa6082bb49b84661577a46a86b6484aeb24087ae5ef12b3b",
+    "bytes": 3747614
+  },
+  "figures/MLI.png": {
+    "sha256": "61dfe3ba5558293f5430a97e26beac13f2ed06fa862376d27854f61c6c99761b",
+    "bytes": 82136
+  },
+  "figures/E.png": {
+    "sha256": "7664428c2c621e23a67e1232da557058c9b67b439158c74ea9ab6183a019cb29",
+    "bytes": 75175
+  },
+  "figures/comparison_00715.png": {
+    "sha256": "3b40b9e3312a5417219a163025b259e8b114cb79ec2f57d13f424eeb86bf3bb6",
+    "bytes": 5066483
+  },
+  "figures/AG.png": {
+    "sha256": "10b8a56fe05fd70906a7ae03a1667edc8166d225b44c410aa895cbeccdb24bc5",
+    "bytes": 89602
+  },
+  "figures/E.svg": {
+    "sha256": "b454514fc525c4b569cfdbad38ccc45bbc687af760fa62fd61ab3636242e8a9c",
+    "bytes": 40070
+  },
+  "figures/PSNR.png": {
+    "sha256": "5c0bcf7f8634438cf6717d8f97dad8270c1afd1b89587eb5b4d5e2df5e5350de",
+    "bytes": 86841
+  },
+  "figures/AG.svg": {
+    "sha256": "ed1008c0ff8460d139ed89fbda4d2e4bbd004806cf4a860f1be077d3400b6357",
+    "bytes": 44474
+  },
+  "figures/PSNR.svg": {
+    "sha256": "3fccd85c1890e1394f3c9c08676c779623a21a726b14cfee0531b28f8de7a325",
+    "bytes": 43458
+  },
+  "figures/Z.png": {
+    "sha256": "8bb0fe71307acc9b2b9cb97ecee419138eb88565cdd537b44c86b72117d680e7",
+    "bytes": 85882
+  },
+  "figures/SSIM.svg": {
+    "sha256": "c1384ee40ac2448e146ae36fdbd41ea51cdeeb6e18cc8ddd4aaf0ed7924d741b",
+    "bytes": 37055
+  },
+  "figures/pareto_SSIM.png": {
+    "sha256": "50b200a331474264a5d8f541abe820245e57a3997d65efd88120a8900da90696",
+    "bytes": 42404
+  },
+  "figures/SSIM.png": {
+    "sha256": "8aeb770ddf7814615b05a34299001ffc7a552da54339a083987f62d68752b3cb",
+    "bytes": 73787
+  },
+  "figures/comparison_00762.png": {
+    "sha256": "d8b0ef9ab8b72abf959097c935bcfa4823a80d66c05545cd975c68ab3dcc103d",
+    "bytes": 3748688
+  },
+  "figures/MAE.png": {
+    "sha256": "2cb4295d7529b8f6861b78164842dc2c341f94d6ff6d6be0899c96f1bf54cb6f",
+    "bytes": 78020
+  },
+  "figures/comparison_00752.png": {
+    "sha256": "e5d56f5fa6529970422167e840ea5413e3a8873fb72e3bd1ff9e8b4ea4ab2a3e",
+    "bytes": 3824271
+  },
+  "figures/CI.png": {
+    "sha256": "34bb76dc492d423fc9d67a6baeaa9ff31ece0ebc53b84467e34980f23c60af10",
+    "bytes": 86220
+  },
+  "figures/comparison_00693.png": {
+    "sha256": "67ea06be827d8243a6bad1c866d090d09bdd0b3b942c6a72718ce625044c5818",
+    "bytes": 4401687
+  },
+  "figures/comparison_00729.png": {
+    "sha256": "6100bbf45264ee3ea2979214412f49dec3e9f7e4682e8b0afba576d844a12814",
+    "bytes": 3717821
+  },
+  "figures/comparison_00747.png": {
+    "sha256": "abf6fd54a4c5fbca674ea214805921ab176dc80d41418b3fd5920470490a6c85",
+    "bytes": 4190657
+  },
+  "figures/CI.svg": {
+    "sha256": "4b960923687cde58b7ae1db3489c19c73e39ba7943ebc74676eb2c1526104789",
+    "bytes": 41720
+  },
+  "figures/pareto_PSNR.png": {
+    "sha256": "5d248da38d864d5191abea55de734f9f3bff59e732f58b032acfc005958e5851",
+    "bytes": 43853
+  },
+  "figures/tradeoff_PSNR.png": {
+    "sha256": "63434bb9a885b76e9dc48c8973d17f78b1b95ec4502c1fbf1476a4f60fd555d1",
+    "bytes": 64190
+  },
+  "figures/comparison_00738.png": {
+    "sha256": "7feec8793bc58b0ff9786db3f732effd0605c56c8934ab04bc95fd87fb5fa202",
+    "bytes": 4053850
+  },
+  "figures/comparison_00788.png": {
+    "sha256": "04d13ac5949a850cbe5dd4459a1f5b0ca3af6c0395dae1acc5f55944c147e86a",
+    "bytes": 4463300
+  },
+  "figures/validation_vs_test.png": {
+    "sha256": "3bf3094f4178bbba9f8c9d424a2e6e7908a5bd22616b3d838e73fad6fc961c75",
+    "bytes": 78504
+  },
+  "figures/comparison_00699.png": {
+    "sha256": "0728713c98641743f1587b4275720273269fb6eaa5c07913c68f5cec3c5b5b83",
+    "bytes": 3900013
+  },
+  "figures/MAE.svg": {
+    "sha256": "eecb13d4a12a6e45af6f046085b214e6d0510f6dded553fe1860ab93963ac08e",
+    "bytes": 37066
+  },
+  "figures/MSE.svg": {
+    "sha256": "b769386c52263424c4d256cfad6f23cb0d1063fa76002332645a39a52aa07aec",
+    "bytes": 38940
+  },
+  "figures/tradeoff_SSIM.png": {
+    "sha256": "4113e991c2db94c537f21d65237398ac5f298026c0c96494de9e591538c14e3d",
+    "bytes": 62527
+  },
+  "figures/comparison_00777.png": {
+    "sha256": "2d51bc1c0238c28aa9ff533ced8e19af096e8fbdec5c6e18484fe8145d907e01",
+    "bytes": 4614104
+  },
+  "figures/MSE.png": {
+    "sha256": "6d9f5a45964c7699fcff897760e14fbf84a409e3bcd79be31aa03e2a7d12e5ee",
+    "bytes": 84699
+  },
+  "figures/MLI.svg": {
+    "sha256": "288c4069d7504ad496a33dfae9ca75a98cfe459f7810c84b6facf5c26f844188",
+    "bytes": 41771
+  },
+  "figures/Z.svg": {
+    "sha256": "3f10e506f42147e05f31acd6abfa01e82ee2a28430a55b5ccc696bd655dc7d08",
+    "bytes": 43585
+  }
+}
