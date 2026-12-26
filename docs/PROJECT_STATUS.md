@@ -1,7 +1,7 @@
 # Project Status & QA Acceptance Matrix
 
 - **Date:** 2026-12-24
-- **GitHub Repository:** `https://github.com/HiyoriVn/LowLightEnhancement` (Private)
+- **GitHub Repository:** `https://github.com/HiyoriVn/RetinexSAME` (renamed from `LowLightEnhancement`)
 - **Development Branch:** `dev/low-light-studio` (not merged to `main`)
 - **Test Suite Result:** `31 passed, 2 skipped` (CUDA test skipped on CPU-only VM; live Kaggle bundle regression test skipped awaiting bundle import)
 

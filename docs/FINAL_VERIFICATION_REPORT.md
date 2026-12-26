@@ -58,4 +58,3 @@ Backbone `Retinexformer V4` was executed **once** (`2359.9 ms` on CPU) and reuse
 - **Minor external items:**
   1. Free ~5 GB on C: drive if CUDA acceleration on GTX 1650 is desired (`.\.venv\Scripts\python.exe -m pip install --force-reinstall torch torchvision --index-url https://download.pytorch.org/whl/cu126`).
   2. Supply LOL-v2 Low/GT + historical V4 cache PNGs to unblock pixel-level Kaggle per-image regression.
-  3. Rename the GitHub repository from `LowLightEnhancement` to `RetinexSAME` in GitHub Repository Settings (local repo & app already renamed to `RetinexSAME`).

@@ -2,7 +2,7 @@
 
 Ứng dụng desktop khoa học xử lý ảnh thiếu sáng tích hợp toàn bộ kết quả **Final Benchmark V6** (10 phương pháp đóng băng `M01`–`M10`), kiến trúc **Retinexformer V4** (ICCV 2023, MIT License), hậu xử lý **SAME V2.1 D04**, **V6 Analytical**, và **V6 Learnable / Capacity Fusion**.
 
-> **Lưu ý về tên repository:** Thư mục cục bộ và ứng dụng đã được chuẩn hóa sang tên **`RetinexSAME`**. Nếu GitHub remote vẫn đang dùng tên cũ `LowLightEnhancement`, bạn có thể đổi tên trên GitHub Settings → Repository name → `RetinexSAME` (GitHub tự động redirect URL cũ).
+> **Repository GitHub:** [https://github.com/HiyoriVn/RetinexSAME](https://github.com/HiyoriVn/RetinexSAME) | **Default branch:** `dev/low-light-studio` | **V6 Release branch:** `feat/v6-final-implementation`
 
 ---
 
