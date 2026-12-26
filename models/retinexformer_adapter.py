@@ -183,13 +183,11 @@ class RetinexformerAdapter:
             warnings.append(ver.message)
 
         model = self.build_model()
-        ckpt = torch.load(ver.path, map_location="cpu", weights_only=False)
+        ckpt = torch.load(ver.path, map_location="cpu", weights_only=True)
         state_dict = _extract_state_dict(ckpt)
-        missing, unexpected = model.load_state_dict(state_dict, strict=False)
-        if missing:
-            warnings.append(f"Thiếu {len(missing)} khóa trọng số khi nạp checkpoint: {missing[:4]}")
-        if unexpected:
-            warnings.append(f"Có {len(unexpected)} khóa dư thừa trong checkpoint: {unexpected[:4]}")
+        model.load_state_dict(state_dict, strict=True)
+        for p in model.parameters():
+            p.requires_grad_(False)
 
         model.eval().to(device)
         self._model = model
@@ -216,7 +214,13 @@ class RetinexformerAdapter:
             warnings.extend(self.load(device_preference, override_checkpoint))
 
         assert self._model is not None and self._loaded_device is not None
+        if image_rgb.ndim != 3 or image_rgb.shape[2] != 3:
+            raise ValueError(f"Ảnh đầu vào phải có dạng (H, W, 3) RGB, nhận được {image_rgb.shape}.")
         orig_h, orig_w = image_rgb.shape[:2]
+        if orig_h < 4 or orig_w < 4:
+            raise ValueError(
+                f"Ảnh quá nhỏ ({orig_w}×{orig_h}) cho Retinexformer (yêu cầu tối thiểu 4×4 pixel; không tự động resize)."
+            )
         padded_img, (pad_h, pad_w) = pad_to_multiple(image_rgb, factor=self.pad_factor, mode="reflect")
         inp_tensor = numpy_rgb_to_tensor(padded_img, device=self._loaded_device)
 
@@ -270,6 +274,15 @@ class RetinexformerAdapter:
         t0 = time.perf_counter()
         try:
             out_tensor = self._model(inp_tensor)
+        except RuntimeError as exc:
+            if "out of memory" in str(exc).lower():
+                if self._loaded_device.type == "cuda":
+                    torch.cuda.empty_cache()
+                raise MemoryError(
+                    f"Không đủ bộ nhớ ({self._loaded_device}) để suy luận ảnh {orig_w}×{orig_h}. "
+                    "Hãy chuyển sang CPU hoặc giảm kích thước ảnh gốc trước khi nạp."
+                ) from exc
+            raise
         finally:
             for h in handles:
                 h.remove()
@@ -277,6 +290,9 @@ class RetinexformerAdapter:
 
         out_padded = tensor_to_numpy_rgb(out_tensor)
         out_cropped = crop_to_shape(out_padded, orig_h, orig_w)
+        # Preserve verified uint8 quantization round-trip consistency
+        out_u8 = np.rint(np.clip(out_cropped * 255.0, 0.0, 255.0)).astype(np.uint8)
+        out_cropped = (out_u8.astype(np.float32) / 255.0)
 
         return ModelInferenceResult(
             output_rgb=out_cropped,

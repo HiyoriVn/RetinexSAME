@@ -93,10 +93,11 @@ class AuthoritativeSameD04(EnhancementAlgorithm):
             )
             if p.exists():
                 candidates.append(p)
-        for name in ("same_v21.py", "same_enhancement.py"):
-            p = self.authoritative_dir / name
-            if p.exists() and p not in candidates:
-                candidates.append(p)
+        for base_dir in (self.authoritative_dir, self.project_root / "algorithms" / "v6_research"):
+            for name in ("same_v21.py", "same_enhancement.py"):
+                p = base_dir / name
+                if p.exists() and p not in candidates:
+                    candidates.append(p)
         return candidates
 
     def check_availability(self) -> Tuple[bool, str]:
@@ -126,6 +127,7 @@ class AuthoritativeSameD04(EnhancementAlgorithm):
             sys.path.insert(0, auth_dir_str)
 
         entry_names = (
+            "same_v21",
             "apply_same_v21",
             "apply_same_d04",
             "apply_same",
@@ -161,10 +163,38 @@ class AuthoritativeSameD04(EnhancementAlgorithm):
         fn = self._load_authoritative_callable()
 
         inp = uint8_to_float32(image_rgb)
+        inp_u8 = float32_to_uint8(inp)
+        # Map canonical frozen D04_config.json keys for same_v21
+        same_v21_kwargs = {
+            "clip_limit": float(cfg.get("clip_limit", cfg.get("clahe_clip_limit", 6.0))),
+            "alpha": float(cfg.get("alpha", 1.0)),
+            "contrast_min_weight": float(cfg.get("contrast_min_weight", 0.3)),
+            "gains": list(
+                cfg.get(
+                    "gains",
+                    [
+                        float(cfg.get("gain_fine", 12.0)),
+                        float(cfg.get("gain_medium", 6.0)),
+                        float(cfg.get("gain_coarse", 0.5)),
+                    ],
+                )
+            ),
+            "noise_strength": float(cfg.get("noise_strength", 1.0)),
+            "min_gain": float(cfg.get("min_gain", 0.1)),
+            "structure_gamma": float(cfg.get("structure_gamma", 0.8)),
+            "detail_mix": float(cfg.get("detail_mix", 0.25)),
+            "fusion_mode": str(cfg.get("fusion_mode", "parallel")),
+            "gamma": float(cfg.get("gamma", 0.95)),
+            "sigmas": list(cfg.get("sigmas", [0.7, 1.5, 3.0])),
+            "return_maps": True,
+        }
         try:
-            raw_out = fn(inp, **cfg)
+            raw_out = fn(inp_u8, **same_v21_kwargs)
         except TypeError:
-            raw_out = fn(inp)
+            try:
+                raw_out = fn(inp_u8, **cfg)
+            except TypeError:
+                raw_out = fn(inp_u8)
 
         if isinstance(raw_out, EnhancementResult):
             return raw_out
@@ -178,7 +208,19 @@ class AuthoritativeSameD04(EnhancementAlgorithm):
         elif isinstance(raw_out, tuple):
             out_arr = uint8_to_float32(np.asarray(raw_out[0]))
             if len(raw_out) > 1 and isinstance(raw_out[1], dict):
-                intermediates.update(raw_out[1])
+                raw_maps = raw_out[1]
+                intermediates.update(raw_maps)
+                # Normalize canonical UI visualization keys
+                if "L_input" in raw_maps:
+                    intermediates["luminance"] = np.asarray(raw_maps["L_input"], dtype=np.float32)
+                if "Structure" in raw_maps:
+                    intermediates["structure_confidence"] = np.asarray(raw_maps["Structure"], dtype=np.float32)
+                if "L_contrast" in raw_maps:
+                    intermediates["clahe_result"] = np.asarray(raw_maps["L_contrast"], dtype=np.float32)
+                if "Total_delta" in raw_maps:
+                    intermediates["detail_fusion"] = np.asarray(raw_maps["Total_delta"], dtype=np.float32)
+                if "L_output" in raw_maps:
+                    intermediates["soft_limiting"] = np.asarray(raw_maps["L_output"], dtype=np.float32)
         else:
             out_arr = uint8_to_float32(np.asarray(raw_out))
 
