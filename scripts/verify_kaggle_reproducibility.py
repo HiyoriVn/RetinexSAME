@@ -62,6 +62,8 @@ def main() -> None:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--resume", action="store_true", help="Resume from existing partial CSV files.")
     parser.add_argument("--out-prefix", default="kaggle_repro_full100", help="Output filename prefix in research/audit/.")
+    parser.add_argument("--save-outputs", action="store_true", help="Save locally inferred PNG outputs (origin=local_inference).")
+    parser.add_argument("--output-dir", default="", help="Directory to save local inference outputs when --save-outputs is set.")
     args = parser.parse_args()
 
     t_total_start = time.perf_counter()
@@ -168,8 +170,13 @@ def main() -> None:
             })
 
             # LEVEL 1: 10 pipelines reusing historical V4 cache
+            save_root = Path(args.output_dir) if (args.save_outputs and args.output_dir) else None
             for spec in CANONICAL_METHODS:
                 res = engine.run_method(spec.id, low_u8, v4_u8=v4_cache_u8, gt_rgb=gt_u8, device_preference=args.device)
+                if save_root is not None:
+                    out_sub = save_root / spec.id
+                    out_sub.mkdir(parents=True, exist_ok=True)
+                    Image.fromarray(res.output_u8).save(out_sub / f"{stem}_local.png")
                 k_row = kaggle_rows[(spec.id, img_id)]
                 comp_m = comp_map.get((spec.id, stem))
                 pix_cmp = (
