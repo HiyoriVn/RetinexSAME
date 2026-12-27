@@ -181,7 +181,8 @@ def build_all() -> dict:
         td_p = Path(td)
         with zipfile.ZipFile(rel_zip, "r") as zf:
             zf.extractall(td_p)
-        env = dict(**__import__("os").environ, PYTHONPATH=str(td_p))
+        env = dict(__import__("os").environ)
+        env["PYTHONPATH"] = str(td_p)
         r1 = subprocess.run([sys.executable, str(td_p / "verify_assets.py")], cwd=td_p, env=env, capture_output=True, text=True)
         assert r1.returncode == 0, f"Clean extract verify_assets failed:\n{r1.stdout}\n{r1.stderr}"
         r2 = subprocess.run(
