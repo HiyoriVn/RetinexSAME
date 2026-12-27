@@ -1,0 +1,4 @@
+# Preserve exact Kaggle LF line endings for canonical frozen research sources and configs
+configs/v6_frozen/** text eol=lf
+algorithms/v6_research/** text eol=lf
+models/RETINEXFORMER_LICENSE.txt text eol=lf
