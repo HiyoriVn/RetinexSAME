@@ -18,7 +18,7 @@
 | 10 | **Final Benchmark Summary (10 Methods, 1,000 Evals)** | Compact table from `FINAL_RESULTS.csv` highlighting M05 (`Z=3.921`), M04 (`Z=3.685`), M09 (`PSNR=18.06`) |
 | 11 | **Pareto Frontier: Z-Reference vs PSNR** | Saved Kaggle figure `research/final_benchmark/figures/pareto_PSNR.png` |
 | 12 | **Pareto Frontier: Z-Reference vs SSIM** | Saved Kaggle figure `research/final_benchmark/figures/pareto_SSIM.png` |
-| 13 | **Statistical Evidence: M05 vs M02 Paired Bootstrap** | 100/100 wins, `ΔZ = +0.2519`, 95% CI `[0.2403, 0.2641]`, honest trade-off (`ΔPSNR -0.50 dB`) |
+| 13 | **Statistical Evidence: M05 vs M02 Paired Bootstrap** | 100/100 wins, `ΔZ = +0.2519`, canonical 95% CI `[0.2403, 0.2644]`, honest trade-off (`ΔPSNR -0.50 dB`) |
 | 14 | **Visual Trade-Off Inspection** | 3-way crop (`M05 SAME_D` vs `M04 SAME_F` vs `M09 E/250`) showing texture, noise, flat regions |
 | 15 | **Reproducibility & Verification Audit** | Phase 02–05 scoreboard: 15/15 SHA256, `4.44e-16` CSV parity, 100/100 Level-1 & 10/10 Level-2 Kaggle repro |
 | 16 | **RetinexSAME Desktop Software (7 Workspaces)** | Real screenshots: `01_v6_enhancement.png`, `06_v6_research_benchmark.png`, `07_v6_compare_batch.png` |

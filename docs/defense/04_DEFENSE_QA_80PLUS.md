@@ -15,7 +15,7 @@
 5. **Vì sao V5 và V6 Learnable Fusion không được chọn làm mô hình Competition?**
    Các mô hình Learnable Fusion (`B/500`, `E/250`) tối ưu tốt cho phục hồi trung thực (`M09 E/250` đạt PSNR `18.06 dB`, SSIM `0.7974` — cao nhất toàn bộ 10 phương pháp), nhưng vì bị ràng buộc `tone_bound` nhỏ (`0.04`–`0.08`) và penalty vùng phẳng nên Z-Reference chỉ đạt `2.05`–`2.10` (hoặc `3.60`–`3.64` khi ghép D04), thấp hơn `M05 SAME D` (`3.9212`) và `M04 SAME F` (`3.6853`).
 6. **Vì sao M05 (SAME D) được chọn cho Competition Mode?**
-   `M05 SAME D` đạt **val_Z cao nhất (`3.37212`)** trên tập validation (69 ảnh) trước khi chạy final benchmark trên tập test. Trên test (100 ảnh), M05 vượt M02 D04 trên **100/100 ảnh** với $\Delta Z = +0.251881$ (95% CI `[0.240312, 0.264148]`).
+   `M05 SAME D` đạt **val_Z cao nhất (`3.37212`)** trên tập validation (69 ảnh) trước khi chạy final benchmark trên tập test. Trên test (100 ảnh), M05 vượt M02 D04 trên **100/100 ảnh** với $\Delta Z = +0.251881$ (canonical `paired_bootstrap.csv` 95% CI **`[0.240312, 0.264415]`**; kiểm chứng độc lập `seed=42, B=10,000`: `[0.240312, 0.264148]`).
 7. **Tại sao phải đánh giá trên toàn bộ 100 ảnh test thay vì chọn vài ảnh đẹp nhất?**
    Chọn ảnh đẹp nhất (cherry-picking) gây thiên lệch thống kê và che giấu các trường hợp suy giảm chất lượng. Đánh giá đủ 100 ảnh test (1.000 lượt đánh giá cho 10 phương pháp) kèm paired bootstrap mới chứng minh được tính nhất quán toàn cục.
 8. **Tại sao tập test đã từng được quan sát trong V4 không thể gọi là hoàn toàn unseen?**
@@ -87,7 +87,7 @@
 58. **Tại sao `models/retinexformer_arch.py` trên Windows có kích thước 12.682 B khác 12.244 B trên Kaggle?** Do Git trên Windows chuyển đổi ký tự xuống dòng LF (`\n`) thành CRLF (`\r\n`). Nội dung sau khi chuẩn hóa LF hoàn toàn giống nhau 100%, không sửa đổi toán học.
 59. **Tại sao dùng `torch.load(..., weights_only=True)` và `strict=True`?** `weights_only=True` ngăn thực thi mã pickle độc hại; `strict=True` đảm bảo không thiếu hoặc thừa bất kỳ tầng trọng số nào.
 60. **Vì sao không dùng ảnh Ground Truth làm đầu vào enhancement?** Vi phạm nguyên tắc suy luận thực tế (test-time leakage); trong code `v6_analytical.py` và `v6_engine.py`, GT chỉ được truyền vào `evaluate_image` sau khi đã sinh xong ảnh đầu ra.
-61. **Bootstrap 95% CI `[0.240312, 0.264148]` của M05 vs M02 có ý nghĩa gì?** Khoảng tin cậy hoàn toàn dương và cách rất xa 0, chứng tỏ mức tăng Z của M05 so với M02 có ý nghĩa thống kê rất cao trên tập test 100 ảnh.
+61. **Bootstrap 95% CI `[0.240312, 0.264415]` (canonical `paired_bootstrap.csv`) của M05 vs M02 có ý nghĩa gì?** Khoảng tin cậy hoàn toàn dương và cách rất xa 0 (kiểm chứng độc lập `seed=42, B=10,000` cho `[0.240312, 0.264148]`), chứng tỏ mức tăng Z của M05 so với M02 có ý nghĩa thống kê rất cao trên tập test 100 ảnh.
 62. **Nếu hội đồng hỏi có tuyên bố vượt trội mọi mô hình SOTA khác không?** **Không.** Nghiên cứu chỉ so sánh có kiểm soát giữa 10 cấu hình đóng băng (`M01`–`M10`) trên LOL-v2 Real dưới cùng một giao thức đánh giá.
 
 ## VII. Software Engineering, Demo & Hạn chế (63–84)

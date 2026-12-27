@@ -51,7 +51,7 @@
   - `M04 SAME_F`: `V4 + confidence-weighted input-guided detail → D04`.
   - `M05 SAME_D`: `V4 → parallel V6 detail + tone → D04`.
 - **Actual Results (Final Benchmark Test):**
-  - `M05 SAME_D`: **Highest Z = `3.921185`** (selected on Validation with `val_Z = 3.37212`), `PSNR = 12.0563 dB`, `SSIM = 0.3452`. Beats `M02 D04` on **100/100** test images (`mean ΔZ = +0.251881`, 95% CI `[0.240312, 0.264148]`), with `ΔPSNR = -0.5024 dB` and `ΔSSIM = -0.0653`.
+  - `M05 SAME_D`: **Highest Z = `3.921185`** (selected on Validation with `val_Z = 3.37212`), `PSNR = 12.0563 dB`, `SSIM = 0.3452`. Beats `M02 D04` on **100/100** test images (`mean ΔZ = +0.251881`, canonical `paired_bootstrap.csv` 95% CI `[0.240312, 0.264415]`; independent `seed=42, B=10,000` check `[0.240312, 0.264148]`), with `ΔPSNR = -0.5024 dB` and `ΔSSIM = -0.0653`.
   - `M04 SAME_F`: **Balanced Z-group** `Z = 3.685309`, `PSNR = 12.6014 dB`, `SSIM = 0.3955` (dominates `M02 D04` on both Z and PSNR!).
   - `M03 Tone_pilot`: `Z = 2.275641`, `PSNR = 16.5557 dB`, `SSIM = 0.7813`.
 

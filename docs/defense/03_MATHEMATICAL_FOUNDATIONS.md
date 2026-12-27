@@ -70,4 +70,4 @@ Every formula below is linked directly to its verified implementation in the rep
 ## 10. Pareto Optimality & Paired Bootstrap Confidence Interval
 - **Code:** `core/visualization.py::compute_pareto_front`, `research/audit/metric_formula_verification.json`.
 - **Pareto Dominance:** Method $A$ dominates $B$ on $(Z, \text{PSNR})$ iff $Z_A \ge Z_B$, $\text{PSNR}_A \ge \text{PSNR}_B$ with at least one strict inequality. On Final Test, `M04 SAME_F` (`3.685, 12.60`) dominates `M02 D04` (`3.669, 12.56`).
-- **Paired Bootstrap (10,000 resamples):** Sample 100 image indices with replacement, compute mean $\Delta Z_b = \frac{1}{100}\sum_i (Z_{M05,i} - Z_{M02,i})$, take the 2.5th and 97.5th percentiles $\Rightarrow$ 95% CI `[0.240312, 0.264148]`.
+- **Paired Bootstrap:** Canonical Kaggle `paired_bootstrap.csv` 95% CI for mean $\Delta Z$ (`M05 − M02`, `n = 100`) is **`[0.240312, 0.264415]`** (independent 10,000-resample verification with `seed=42`: `[0.240312, 0.264148]`).

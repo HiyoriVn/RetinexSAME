@@ -1,0 +1,251 @@
+{
+  "generated_by": "scripts/generate_report_assets.py",
+  "total_files": 39,
+  "canonical_bootstrap_M05_vs_M02_Z": {
+    "source": "research/final_benchmark/paired_bootstrap.csv",
+    "delta": 0.25188082466981143,
+    "ci95_lo": 0.2403117131461983,
+    "ci95_hi": 0.2644150444915125,
+    "wins": 100,
+    "independent_check_seed42_B10000_ci95": [
+      0.2403119426075801,
+      0.26414811194593396
+    ]
+  },
+  "files": [
+    {
+      "path": "docs/report_assets/diagrams/01_system_overview.png",
+      "size_bytes": 144370,
+      "sha256": "8bf69c4d11d9f70a9acb20266c56444732948f099ab9bd936c48b38545ee34fa",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/01_system_overview.svg",
+      "size_bytes": 64775,
+      "sha256": "8b0d4f6b4d3c2966f5b4d76bf57c86c80bc75cb928786eda7bc780e855a13267",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/02_retinexformer_v4_arch.png",
+      "size_bytes": 117395,
+      "sha256": "57be89d62ea8afd39136fdd720fecf33773cada5c21a03d99e1357c4d05b4215",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/02_retinexformer_v4_arch.svg",
+      "size_bytes": 66891,
+      "sha256": "cd51195c92947f56a165ec967869c7163add25813866515855e818b8cd57a165",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/03_illumination_estimator.png",
+      "size_bytes": 86961,
+      "sha256": "e332b256415fc36209b919df652773bce346c3c33f3b65e36d9c04013e61df5c",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/03_illumination_estimator.svg",
+      "size_bytes": 44149,
+      "sha256": "70015f502cb6767f6fd313226369661476d186bc4449740b4f78c0a0f7d5bada",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/04_ig_msa_attention.png",
+      "size_bytes": 111681,
+      "sha256": "b3fcacbcdc881af89adb1f54160ba52a8c0aac915f141cddfcf4e47df8e16660",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/04_ig_msa_attention.svg",
+      "size_bytes": 53737,
+      "sha256": "0599fe1934ccb7020e42d38df6d88bf361ccb7cbec5067f941a81836fcfb5ad8",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/05_encoder_decoder_shapes.png",
+      "size_bytes": 122772,
+      "sha256": "252e1f956e41897463974b7a98633983b1f4a9a3331fb41c9c7550769c3459f4",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/05_encoder_decoder_shapes.svg",
+      "size_bytes": 60968,
+      "sha256": "ce548473dd7bc8a8de7cc807470f4c4a25cbce49af7fdf642a0fb85c623a0a6a",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/06_same_d04_pipeline.png",
+      "size_bytes": 141079,
+      "sha256": "76637b3abe103edbc077f4973c923322a62b11fe51fa0dca35cce436923b9a65",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/06_same_d04_pipeline.svg",
+      "size_bytes": 68323,
+      "sha256": "9368c68e1e1a5064ad9a720ab24bfeccf8943b781450618c21d2bc4ca4a4db8e",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/07_same_d_and_same_f.png",
+      "size_bytes": 142806,
+      "sha256": "da1becc223d649e4e4edbf5be64ce96602e06765a9b4dac5352e81c88f4ada0e",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/07_same_d_and_same_f.svg",
+      "size_bytes": 72763,
+      "sha256": "e9b56254665c64f451aaf5981f9644c5f430ef79d71a335718a10d5e00edcb62",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/08_v6_learnable_fusion_cnn.png",
+      "size_bytes": 142552,
+      "sha256": "5513613bd6e3e85fc96c8f2843480fe7d7b15d462bc70c0382275cf05af8cd7b",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/08_v6_learnable_fusion_cnn.svg",
+      "size_bytes": 70277,
+      "sha256": "8b85403ae690fc2271f76676601d40a1ac383ff15a648860ededef2ffc06e26d",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/09_training_eval_protocol.png",
+      "size_bytes": 116709,
+      "sha256": "38fcb9a95b8a0664d0a46d2e34d466b80ea08228b86c852a084bac5c2bcaa2a4",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/09_training_eval_protocol.svg",
+      "size_bytes": 64736,
+      "sha256": "fcf25f1f9b8305e3e1581818f3499e98f589ace784b4b897166d04670d7528ae",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/10_z_reference_pipeline.png",
+      "size_bytes": 133818,
+      "sha256": "2d9f0519bab9d41e189af257f5fe52d8eb17ce8173452d36988262b41e01b2be",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/10_z_reference_pipeline.svg",
+      "size_bytes": 67883,
+      "sha256": "6ea3d81a8e58062b8f7dc48d3789ec00f3970df4b89acbc585d3b273dbebf921",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/11_software_7_workspaces.png",
+      "size_bytes": 183515,
+      "sha256": "899aa44a7a7019dc40512c61a180fc22afacfdcf7162951ae0541c376bea9475",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/diagrams/11_software_7_workspaces.svg",
+      "size_bytes": 78519,
+      "sha256": "e4f51ea99f3f605252e5f61ccf7bfaaca811320931b4d255ae61878dc8b862e0",
+      "category": "diagrams"
+    },
+    {
+      "path": "docs/report_assets/screenshots/ws01_enhancement.png",
+      "size_bytes": 492973,
+      "sha256": "a8ccd03f00b85e54f2576cf529c8a36a567533772b869eb5610061270b91110d",
+      "category": "screenshots"
+    },
+    {
+      "path": "docs/report_assets/screenshots/ws02_analysis.png",
+      "size_bytes": 116922,
+      "sha256": "8104450e07619e5cd244af3f10fbaaa0955d8c3e1bbb7b915679824d8ab8c69c",
+      "category": "screenshots"
+    },
+    {
+      "path": "docs/report_assets/screenshots/ws03_architecture.png",
+      "size_bytes": 19636,
+      "sha256": "70d3c1bf84ae9f5d040f5abaa849c03e167e1792902b08990e1c932c8b708df8",
+      "category": "screenshots"
+    },
+    {
+      "path": "docs/report_assets/screenshots/ws04_math_lab.png",
+      "size_bytes": 12030,
+      "sha256": "8d2b0a018d536dc0772ce3c1b01fd8d8c2a78454a893d1c907566be9e9348ef3",
+      "category": "screenshots"
+    },
+    {
+      "path": "docs/report_assets/screenshots/ws05_evaluation.png",
+      "size_bytes": 223764,
+      "sha256": "c3616e3a87e43eb0674fd744491875b10df98367d3e7089580d6457bc79a797d",
+      "category": "screenshots"
+    },
+    {
+      "path": "docs/report_assets/screenshots/ws06_research_benchmark.png",
+      "size_bytes": 55835,
+      "sha256": "d519113dc85f618e2b36b8562397c7a7887454bea2ab8354b1c9266d4ed888e5",
+      "category": "screenshots"
+    },
+    {
+      "path": "docs/report_assets/screenshots/ws07_compare_batch.png",
+      "size_bytes": 336730,
+      "sha256": "16ec940ef99ec255112aa5dfc520bd78c41b57fd26349945d8d8b366d45a50f9",
+      "category": "screenshots"
+    },
+    {
+      "path": "docs/report_assets/tables/01_research_history_v0_v6.csv",
+      "size_bytes": 908,
+      "sha256": "5e0b7d252fe8f90aa010176bf61225cada3cc581614878a87eea008943b8eeaf",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/02_validation_69_candidates.csv",
+      "size_bytes": 385,
+      "sha256": "133fe8170d4727473c190a36ddfd53e14784dd38b4d1c7804adbeb290db65744",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/02b_validation_69_regression.csv",
+      "size_bytes": 1735,
+      "sha256": "c8efb8ec51b20f831b3315008b87f09d03eea8b81d36acc946e30eb7115ca861",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/03_test_100_final_results.csv",
+      "size_bytes": 2143,
+      "sha256": "40587e476b9c9566f3f5d26741c5aa54d2a449c2050fe9557af958513eb5ac36",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/04_pareto_analysis.csv",
+      "size_bytes": 2143,
+      "sha256": "40587e476b9c9566f3f5d26741c5aa54d2a449c2050fe9557af958513eb5ac36",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/04b_paired_bootstrap_canonical.csv",
+      "size_bytes": 2900,
+      "sha256": "1ecca7f2264354d94ce132aa4cadccf98c126068ba1ce32714e9c503277b4cef",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/05_kaggle_runtime_summary.csv",
+      "size_bytes": 281,
+      "sha256": "edc0ca5d11b3581f3152e910e162d304dbc0fe3dc5f4dc5bf5d5245bd4feb506",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/06_independent_benchmark_parity.csv",
+      "size_bytes": 1967,
+      "sha256": "04b1ec38279587077e33ea2da4b27d28955b813a6c21ba262f8730fe693bb98c",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/tables/case_00690_metrics.csv",
+      "size_bytes": 1979,
+      "sha256": "3c7217719aa4db789227608aa897115bb499d9a191857336d08d8707c79f5698",
+      "category": "tables"
+    },
+    {
+      "path": "docs/report_assets/VISUAL_CASES_INDEX.md",
+      "size_bytes": 1182,
+      "sha256": "5cfdafaf834505cd0d5b3db0531422bbfdd0b368a971e58b524e1c6f77a436be",
+      "category": "report_assets"
+    }
+  ]
+}

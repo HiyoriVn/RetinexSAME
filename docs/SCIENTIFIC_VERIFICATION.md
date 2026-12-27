@@ -55,7 +55,7 @@
 - **Validation Selection Confirmation (`candidate_registry.csv`):** `M05 SAME_D` achieved the highest validation Z-Reference (`val_Z = 3.37212`, `val_PSNR = 14.304`, `val_SSIM = 0.40309`) prior to final test evaluation.
 - **Paired Comparison (`M05 SAME_D` vs `M02 D04`, n = 100):**
   - Wins on Z-Reference: **100 / 100 test images**
-  - Mean paired ΔZ: **+0.251881** (10,000-resample paired bootstrap 95% CI: **`[0.240312, 0.264148]`**)
+  - Mean paired ΔZ: **+0.251881** — canonical Kaggle `paired_bootstrap.csv` 95% CI: **`[0.240312, 0.264415]`** *(independent 10,000-resample check with `seed=42`: `[0.240312, 0.264148]`, differing by `0.000267` on upper bound due to Monte Carlo RNG seed)*
   - Mean paired ΔPSNR: **−0.502390 dB**
   - Mean paired ΔSSIM: **−0.065251**
 - **Pareto Fronts (independently verified):**
