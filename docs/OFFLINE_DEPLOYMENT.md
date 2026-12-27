@@ -40,3 +40,18 @@ python -m venv .venv
 $env:PYTHONPATH = "."
 .\.venv\Scripts\python.exe -m app.main --demo
 ```
+
+---
+
+## 3. One-Click Windows Installer & Automatic Model Downloader (`v6.0.1`)
+
+- **One-click installer:** Double-click `install_windows.bat` to create `.venv`, install `requirements.txt`, run `check_environment.py` + `verify_assets.py`, and launch the app.
+- **Automatic startup checkpoint check:** On launch, `app/main.py` checks all 5 frozen checkpoints against `configs/v6_asset_registry.json`.
+  - If all 5 checkpoints match SHA256, nothing is re-downloaded.
+  - If any checkpoint is missing or corrupted, `ModelSetupDialog` offers: (1) download `RetinexSAME_V6_Checkpoints.zip` from Release `v6.0.0` (supports optional `GITHUB_TOKEN` / masked PAT input for private repo, never stored on disk), (2) manual offline ZIP import, or (3) continue in Offline mode.
+- **Exporting all 1,000 Kaggle Test Outputs locally:**
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/export_kaggle_test_outputs.py
+  ```
+  Restores and verifies all 1,000 original Kaggle PNGs (`M01`–`M10` × 100 images) into `RetinexSAME_Releases/Test_Results/LOLv2_Real_Test/` with SHA256 manifest (`origin = kaggle_original_benchmark`). To save fresh local inference outputs separately, pass `--save-outputs --output-dir <path>` to `scripts/verify_kaggle_reproducibility.py`.
+
