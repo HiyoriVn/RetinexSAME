@@ -23,12 +23,14 @@ from PySide6.QtWidgets import (
 from app.ui.workspace_analysis import AnalysisWorkspace
 from app.ui.workspace_architecture import ArchitectureWorkspace
 from app.ui.workspace_benchmark import BenchmarkWorkspace
+from app.ui.workspace_compare import CompareBatchWorkspace
 from app.ui.workspace_enhancement import EnhancementWorkspace
 from app.ui.workspace_evaluation import EvaluationWorkspace
 from app.ui.workspace_math_lab import MathLabWorkspace
 from core.bundle_importer import import_kaggle_bundle
 from core.device_manager import DeviceManager
 from core.pipeline import EnhancementPipeline, PipelineResult
+from core.v6_engine import V6InferenceEngine
 
 
 class MainWindow(QMainWindow):
@@ -38,8 +40,9 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.project_root = project_root or Path(__file__).resolve().parent.parent.parent
         self.pipeline = EnhancementPipeline(project_root=self.project_root)
+        self.v6_engine = V6InferenceEngine(project_root=self.project_root)
 
-        self.setWindowTitle("Low-Light Image Enhancement Studio — Retinexformer & SAME V2.1")
+        self.setWindowTitle("RetinexSAME — Retinexformer V6 Research Software")
         self.resize(1380, 860)
         self.setMinimumSize(1080, 680)
 
@@ -62,21 +65,22 @@ class MainWindow(QMainWindow):
         side_layout.setContentsMargins(10, 12, 10, 12)
         side_layout.setSpacing(6)
 
-        lbl_title = QLabel("Low-Light Studio")
+        lbl_title = QLabel("RetinexSAME V6")
         lbl_title.setObjectName("AppTitle")
         side_layout.addWidget(lbl_title)
 
-        lbl_sub = QLabel("Retinexformer + SAME V2.1 D04\nDigital Image Processing")
+        lbl_sub = QLabel("Retinexformer V4 + SAME V2.1\nFinal Benchmark V6 (M01–M10)")
         lbl_sub.setObjectName("AppSubtitle")
         side_layout.addWidget(lbl_sub)
 
         nav_items = [
-            "1. Tăng cường ảnh",
+            "1. Tăng cường ảnh (V6)",
             "2. Phân tích thuật toán",
             "3. Khám phá kiến trúc",
             "4. Phòng thí nghiệm toán",
             "5. Đánh giá định lượng",
-            "6. So sánh Benchmark",
+            "6. Research Benchmark",
+            "7. So sánh V6 & Hàng loạt",
         ]
         for idx, text in enumerate(nav_items):
             btn = QPushButton(text)
@@ -107,12 +111,13 @@ class MainWindow(QMainWindow):
 
         # Workspace stack
         self.stack = QStackedWidget()
-        self.ws_enhancement = EnhancementWorkspace(self.pipeline)
+        self.ws_enhancement = EnhancementWorkspace(self.pipeline, v6_engine=self.v6_engine)
         self.ws_analysis = AnalysisWorkspace()
         self.ws_architecture = ArchitectureWorkspace()
         self.ws_math_lab = MathLabWorkspace()
         self.ws_evaluation = EvaluationWorkspace()
         self.ws_benchmark = BenchmarkWorkspace(self.pipeline)
+        self.ws_compare = CompareBatchWorkspace(self.v6_engine)
 
         self.ws_enhancement.pipelineCompleted.connect(self._on_pipeline_completed)
 
@@ -122,6 +127,7 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.ws_math_lab)
         self.stack.addWidget(self.ws_evaluation)
         self.stack.addWidget(self.ws_benchmark)
+        self.stack.addWidget(self.ws_compare)
 
         main_layout.addWidget(self.stack, 1)
 
@@ -135,11 +141,13 @@ class MainWindow(QMainWindow):
             dev = DeviceManager.resolve_device("auto")
         v4_ok, _ = self.pipeline.model_registry.check_availability("retinexformer_v4")
         same_ok, _ = self.pipeline.algorithm_registry.check_availability("same_d04")
+        v6_ok, _ = self.v6_engine.check_assets_ready()
         v4_txt = "V4_best_z.pth: Sẵn sàng" if v4_ok else "V4_best_z.pth: Thiếu file"
         same_txt = "SAME D04: Chính thức" if same_ok else "SAME D04: Chưa nạp"
-        self.lbl_env.setText(f"Thiết bị: {dev.type.upper()}\n{v4_txt}\n{same_txt}\nChế độ: Offline")
+        v6_txt = "V6 (M01–M10): Sẵn sàng" if v6_ok else "V6 (M01–M10): Thiếu tài sản"
+        self.lbl_env.setText(f"Thiết bị: {dev.type.upper()}\n{v4_txt}\n{same_txt}\n{v6_txt}")
         self.status_bar.showMessage(
-            f"Sẵn sàng | {DeviceManager.describe_device(dev)} | {v4_txt} | {same_txt}"
+            f"Sẵn sàng | {DeviceManager.describe_device(dev)} | {v4_txt} | {v6_txt}"
         )
 
     def import_kaggle_bundle_dialog(self) -> None:
@@ -186,6 +194,7 @@ class MainWindow(QMainWindow):
         self.ws_analysis.update_from_result(result)
         self.ws_architecture.update_hook_shapes(result)
         self.ws_evaluation.update_from_result(result)
+        self.ws_compare.set_shared_input(result.original_rgb, result.ground_truth_rgb)
         self.status_bar.showMessage(
             f"Hoàn tất: {result.model_id} + {result.algorithm_id} | "
             f"{result.total_ms:.1f} ms | {result.device_str}"

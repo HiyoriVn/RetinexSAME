@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import json
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -27,12 +29,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.controllers.worker import PipelineWorker
+from app.controllers.worker import PipelineWorker, V6MethodWorker
 from app.widgets.comparison_slider import BeforeAfterSliderWidget
 from app.widgets.image_viewer import ImageCanvasWidget
 from core.device_manager import DeviceManager
-from core.image_io import load_image_rgb_float, save_image_rgb
+from core.image_io import load_image_rgb_float, save_image_rgb, uint8_to_float32
+from core.metrics import evaluate_image
 from core.pipeline import EnhancementPipeline, PipelineResult
+from core.v6_engine import CANONICAL_METHODS, PRESETS, V6InferenceEngine, V6MethodResult
 from core.visualization import create_side_by_side_comparison
 
 
@@ -41,9 +45,15 @@ class EnhancementWorkspace(QWidget):
 
     pipelineCompleted = Signal(object)  # PipelineResult
 
-    def __init__(self, pipeline: EnhancementPipeline, parent: Optional[QWidget] = None) -> None:
+    def __init__(
+        self,
+        pipeline: EnhancementPipeline,
+        v6_engine: Optional[V6InferenceEngine] = None,
+        parent: Optional[QWidget] = None,
+    ) -> None:
         super().__init__(parent)
         self.pipeline = pipeline
+        self.v6_engine = v6_engine or V6InferenceEngine(project_root=pipeline.project_root)
         self._input_rgb: Optional[np.ndarray] = None
         self._input_path: Optional[Path] = None
         self._gt_rgb: Optional[np.ndarray] = None
@@ -51,6 +61,7 @@ class EnhancementWorkspace(QWidget):
         self._override_ckpt: Optional[Path] = None
         self._last_result: Optional[PipelineResult] = None
         self._worker: Optional[PipelineWorker] = None
+        self._v6_worker: Optional[V6MethodWorker] = None
 
         self._build_ui()
         self._populate_controls()
@@ -95,6 +106,37 @@ class EnhancementWorkspace(QWidget):
         self.lbl_input_info.setStyleSheet("color: #94a3b8; font-size: 11px;")
         io_layout.addWidget(self.lbl_input_info)
         ctrl_layout.addWidget(io_group)
+
+        # 1B. Frozen V6 Presets & 10-Method Advanced Mode
+        v6_group = QGroupBox("Chế độ V6 Final Benchmark (10 phương pháp đóng băng)")
+        v6_layout = QVBoxLayout(v6_group)
+        preset_row = QHBoxLayout()
+        self.btn_preset_comp = QPushButton("Competition\n(M05 SAME D)")
+        self.btn_preset_comp.setToolTip(PRESETS["competition"]["description"])
+        self.btn_preset_comp.clicked.connect(lambda: self._run_v6_preset("M05"))
+        self.btn_preset_bal = QPushButton("Balanced\n(M04 SAME F)")
+        self.btn_preset_bal.setToolTip(PRESETS["balanced"]["description"])
+        self.btn_preset_bal.clicked.connect(lambda: self._run_v6_preset("M04"))
+        self.btn_preset_rest = QPushButton("Restoration\n(M09 E/250)")
+        self.btn_preset_rest.setToolTip(PRESETS["restoration"]["description"])
+        self.btn_preset_rest.clicked.connect(lambda: self._run_v6_preset("M09"))
+        for b in (self.btn_preset_comp, self.btn_preset_bal, self.btn_preset_rest):
+            preset_row.addWidget(b)
+        v6_layout.addLayout(preset_row)
+
+        self.cmb_v6_method = QComboBox()
+        self.cmb_v6_method.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.cmb_v6_method.setMinimumContentsLength(18)
+        for m in CANONICAL_METHODS:
+            self.cmb_v6_method.addItem(m.display_name, userData=m.id)
+        self.cmb_v6_method.setCurrentIndex(4)  # M05 default
+        v6_layout.addWidget(self.cmb_v6_method)
+
+        self.btn_run_v6 = QPushButton("Chạy phương pháp V6 (Advanced)")
+        self.btn_run_v6.setObjectName("PrimaryButton")
+        self.btn_run_v6.clicked.connect(self.run_v6_method)
+        v6_layout.addWidget(self.btn_run_v6)
+        ctrl_layout.addWidget(v6_group)
 
         # 2. Model & Device Group
         model_group = QGroupBox("2. Mô hình Backbone && Thiết bị")
@@ -213,14 +255,18 @@ class EnhancementWorkspace(QWidget):
         run_layout.addWidget(self.lbl_run_meta)
 
         export_row = QHBoxLayout()
-        self.btn_export_img = QPushButton("Xuất ảnh kết quả...")
+        self.btn_export_img = QPushButton("Xuất PNG...")
         self.btn_export_img.setEnabled(False)
         self.btn_export_img.clicked.connect(self._on_export_enhanced)
-        self.btn_export_cmp = QPushButton("Xuất ảnh so sánh...")
+        self.btn_export_cmp = QPushButton("Xuất so sánh...")
         self.btn_export_cmp.setEnabled(False)
         self.btn_export_cmp.clicked.connect(self._on_export_comparison)
+        self.btn_export_metrics = QPushButton("Xuất Metric...")
+        self.btn_export_metrics.setEnabled(False)
+        self.btn_export_metrics.clicked.connect(self._on_export_metrics)
         export_row.addWidget(self.btn_export_img)
         export_row.addWidget(self.btn_export_cmp)
+        export_row.addWidget(self.btn_export_metrics)
         run_layout.addLayout(export_row)
         ctrl_layout.addWidget(run_group)
 
@@ -485,6 +531,7 @@ class EnhancementWorkspace(QWidget):
         self.btn_cancel.setEnabled(False)
         self.btn_export_img.setEnabled(True)
         self.btn_export_cmp.setEnabled(True)
+        self.btn_export_metrics.setEnabled(True)
         self.progress_bar.setValue(100)
 
         self.canvas_backbone.set_image(result.backbone_rgb, subtitle=result.model_id)
@@ -501,10 +548,12 @@ class EnhancementWorkspace(QWidget):
         meta_lines = [
             f"Kích thước: {w}×{h} | Thiết bị: {result.device_str}",
             f"Thời gian: Backbone {result.backbone_ms:.1f} ms | Hậu xử lý {result.enhancement_ms:.1f} ms | Tổng {result.total_ms:.1f} ms",
-            f"MLI={m.mli:.4f} | CI={m.ci:.4f} | H={m.entropy:.4f} | AG={m.ag:.4f}",
+            f"Z-Ref={m.z_reference:.4f} | MLI={m.mli:.4f} | CI={m.ci:.4f} | H={m.entropy:.4f} | AG={m.ag:.4f}",
         ]
         if m.has_ground_truth and m.psnr is not None and m.ssim is not None:
-            meta_lines.append(f"PSNR={m.psnr:.2f} dB | SSIM={m.ssim:.4f}")
+            meta_lines.append(f"PSNR={m.psnr:.2f} dB | SSIM={m.ssim:.4f} | MAE={m.mae:.4f} | MSE={m.mse:.4f}")
+        else:
+            meta_lines.append("PSNR=N/A | SSIM=N/A | MAE=N/A | MSE=N/A (Không có Ground Truth)")
         self.lbl_run_meta.setText("\n".join(meta_lines))
 
         if result.warnings:
@@ -569,3 +618,100 @@ class EnhancementWorkspace(QWidget):
                 items.append(("Ground Truth", self._last_result.ground_truth_rgb))
             create_side_by_side_comparison(items, output_path=fn)
             QMessageBox.information(self, "Đã xuất ảnh so sánh", f"Đã lưu ảnh so sánh tại:\n{fn}")
+
+    def _run_v6_preset(self, method_id: str) -> None:
+        for i in range(self.cmb_v6_method.count()):
+            if self.cmb_v6_method.itemData(i) == method_id:
+                self.cmb_v6_method.setCurrentIndex(i)
+                break
+        self.run_v6_method()
+
+    def run_v6_method(self) -> None:
+        if self._input_rgb is None:
+            QMessageBox.information(self, "Chưa có ảnh", "Vui lòng mở ảnh đầu vào hoặc kích hoạt Chế độ Demo trước.")
+            return
+        if self._v6_worker is not None and self._v6_worker.isRunning():
+            return
+
+        method_id = self.cmb_v6_method.currentData() or "M05"
+        device_pref = self.cmb_device.currentData() or "auto"
+        gt_to_use = self._gt_rgb if (self._gt_rgb is not None and self._gt_rgb.shape == self._input_rgb.shape) else None
+
+        self.btn_run.setEnabled(False)
+        self.btn_run_v6.setEnabled(False)
+        self.progress_bar.setValue(10)
+        self.lbl_warning.setVisible(False)
+
+        self._v6_worker = V6MethodWorker(
+            engine=self.v6_engine,
+            method_id=method_id,
+            image_rgb=self._input_rgb,
+            gt_rgb=gt_to_use,
+            device_preference=device_pref,
+            parent=self,
+        )
+        self._v6_worker.progress.connect(self._on_worker_progress)
+        self._v6_worker.finished_v6.connect(self._on_v6_done)
+        self._v6_worker.failed.connect(self._on_v6_failed)
+        self._v6_worker.start()
+
+    def _on_v6_done(self, v6_res: V6MethodResult) -> None:
+        self.btn_run_v6.setEnabled(True)
+        orig_f = uint8_to_float32(v6_res.input_u8)
+        v4_f = uint8_to_float32(v6_res.v4_u8)
+        out_f = uint8_to_float32(v6_res.output_u8)
+        gt_f = uint8_to_float32(v6_res.gt_u8) if v6_res.gt_u8 is not None else None
+
+        wrapped = PipelineResult(
+            original_rgb=orig_f,
+            backbone_rgb=v4_f,
+            enhanced_rgb=out_f,
+            ground_truth_rgb=gt_f,
+            model_id="retinexformer_v4 (frozen)",
+            algorithm_id=f"{v6_res.method_id} ({v6_res.short_name})",
+            device_str=v6_res.device_str,
+            backbone_ms=v6_res.v4_ms,
+            enhancement_ms=v6_res.method_ms,
+            total_ms=v6_res.total_ms,
+            input_metrics=evaluate_image(v6_res.input_u8, gt_rgb=v6_res.gt_u8),
+            backbone_metrics=evaluate_image(v6_res.v4_u8, gt_rgb=v6_res.gt_u8),
+            enhanced_metrics=v6_res.metrics,
+            intermediates={"rgb_r": orig_f[:, :, 0], "rgb_g": orig_f[:, :, 1], "rgb_b": orig_f[:, :, 2], "final_output": out_f},
+            hook_shapes={},
+            warnings=v6_res.warnings,
+            is_live_inference=True,
+            is_trained_weights=True,
+            algorithm_params={"v6_method_id": v6_res.method_id},
+        )
+        self._on_worker_done(wrapped)
+
+    def _on_v6_failed(self, err: str) -> None:
+        self.btn_run_v6.setEnabled(True)
+        self._on_worker_failed(err)
+
+    def _on_export_metrics(self) -> None:
+        if self._last_result is None:
+            return
+        fn, _ = QFileDialog.getSaveFileName(self, "Xuất Metric ảnh hiện tại", "metrics.json", "JSON (*.json);;CSV (*.csv)")
+        if not fn:
+            return
+        p = Path(fn)
+        row = self._last_result.enhanced_metrics.to_dict()
+        row.update(
+            {
+                "model_id": self._last_result.model_id,
+                "algorithm_id": self._last_result.algorithm_id,
+                "device": self._last_result.device_str,
+                "backbone_ms": self._last_result.backbone_ms,
+                "enhancement_ms": self._last_result.enhancement_ms,
+                "total_ms": self._last_result.total_ms,
+            }
+        )
+        if p.suffix.lower() == ".csv":
+            with p.open("w", encoding="utf-8", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(row.keys()))
+                w.writeheader()
+                w.writerow(row)
+        else:
+            p.write_text(json.dumps(row, indent=2, ensure_ascii=False), encoding="utf-8")
+        QMessageBox.information(self, "Đã xuất Metric", f"Đã lưu metric tại:\n{p}")

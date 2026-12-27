@@ -172,3 +172,214 @@ class BatchEvaluationWorker(QThread):
             self.finished_batch.emit({"summary": summary, "rows": rows})
         except Exception as exc:
             self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
+class V6MethodWorker(QThread):
+    """Runs a single canonical frozen V6 method (M01–M10) off the GUI thread."""
+
+    progress = Signal(int, str)
+    finished_v6 = Signal(object)  # V6MethodResult
+    failed = Signal(str)
+
+    def __init__(
+        self,
+        engine,
+        method_id: str,
+        image_rgb: np.ndarray,
+        gt_rgb: Optional[np.ndarray] = None,
+        device_preference: str = "auto",
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self.engine = engine
+        self.method_id = method_id
+        self.image_rgb = image_rgb
+        self.gt_rgb = gt_rgb
+        self.device_preference = device_preference
+
+    def run(self) -> None:
+        try:
+            self.progress.emit(15, f"Đang chạy {self.method_id} trên {self.device_preference}...")
+            res = self.engine.run_method(
+                method_id=self.method_id,
+                low_rgb=self.image_rgb,
+                gt_rgb=self.gt_rgb,
+                device_preference=self.device_preference,
+            )
+            self.progress.emit(100, f"Hoàn tất {self.method_id} ({res.total_ms:.1f} ms).")
+            self.finished_v6.emit(res)
+        except Exception as exc:
+            self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
+class V6CompareWorker(QThread):
+    """Compares multiple V6 methods on one image while executing Retinexformer V4 ONCE."""
+
+    progress = Signal(int, str)
+    finished_compare = Signal(object)  # dict(v4_u8, v4_ms, results)
+    failed = Signal(str)
+
+    def __init__(
+        self,
+        engine,
+        image_rgb: np.ndarray,
+        method_ids: List[str],
+        gt_rgb: Optional[np.ndarray] = None,
+        device_preference: str = "auto",
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self.engine = engine
+        self.image_rgb = image_rgb
+        self.method_ids = list(method_ids)
+        self.gt_rgb = gt_rgb
+        self.device_preference = device_preference
+
+    def run(self) -> None:
+        try:
+            v4_u8, v4_ms, results = self.engine.compare_methods(
+                low_rgb=self.image_rgb,
+                method_ids=self.method_ids,
+                gt_rgb=self.gt_rgb,
+                device_preference=self.device_preference,
+                progress_cb=lambda pct, msg: self.progress.emit(pct, msg),
+            )
+            self.finished_compare.emit({"v4_u8": v4_u8, "v4_ms": v4_ms, "results": results})
+        except Exception as exc:
+            self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
+class V6BatchWorker(QThread):
+    """Batch processes multiple images with a frozen V6 method, matching GT by stem/ID and reporting per-image errors."""
+
+    progress = Signal(int, str)
+    finished_batch = Signal(object)  # dict(rows, aggregate, errors, method_id, saved_dir)
+    failed = Signal(str)
+
+    def __init__(
+        self,
+        engine,
+        input_files: List[Path],
+        method_id: str,
+        gt_dir: Optional[Path] = None,
+        output_dir: Optional[Path] = None,
+        device_preference: str = "auto",
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self.engine = engine
+        self.input_files = [Path(p) for p in input_files]
+        self.method_id = method_id
+        self.gt_dir = Path(gt_dir) if gt_dir else None
+        self.output_dir = Path(output_dir) if output_dir else None
+        self.device_preference = device_preference
+        self._cancel_event = threading.Event()
+
+    def cancel(self) -> None:
+        self._cancel_event.set()
+
+    @staticmethod
+    def _match_gt(low_path: Path, gt_dir: Optional[Path]) -> Optional[Path]:
+        if gt_dir is None or not gt_dir.exists():
+            return None
+        direct = gt_dir / low_path.name
+        if direct.exists():
+            return direct
+        # Match by numeric ID or stem (e.g., low00693.png -> normal00693.png or 00693.png)
+        stem = low_path.stem
+        digits = "".join(ch for ch in stem if ch.isdigit())
+        for cand in gt_dir.iterdir():
+            if not cand.is_file():
+                continue
+            if cand.stem == stem:
+                return cand
+            if digits:
+                cand_digits = "".join(ch for ch in cand.stem if ch.isdigit())
+                if cand_digits and cand_digits == digits:
+                    return cand
+        return None
+
+    def run(self) -> None:
+        try:
+            from core.image_io import save_image_rgb
+
+            if not self.input_files:
+                raise ValueError("Không có tệp ảnh đầu vào nào được chọn.")
+            if self.output_dir is not None:
+                self.output_dir.mkdir(parents=True, exist_ok=True)
+
+            rows: List[Dict[str, Any]] = []
+            errors: List[Dict[str, str]] = []
+            total = len(self.input_files)
+
+            for idx, low_path in enumerate(self.input_files):
+                if self._cancel_event.is_set():
+                    raise InterruptedError("Đã hủy xử lý hàng loạt.")
+                pct = int((idx / total) * 100)
+                self.progress.emit(pct, f"[{idx + 1}/{total}] {self.method_id}: {low_path.name}")
+                try:
+                    low_img = load_image_rgb_float(low_path)
+                    gt_path = self._match_gt(low_path, self.gt_dir)
+                    gt_img = load_image_rgb_float(gt_path) if gt_path is not None else None
+                    res = self.engine.run_method(
+                        method_id=self.method_id,
+                        low_rgb=low_img,
+                        gt_rgb=gt_img,
+                        device_preference=self.device_preference,
+                    )
+                    if self.output_dir is not None:
+                        save_image_rgb(res.output_u8, self.output_dir / f"{low_path.stem}_{self.method_id}.png")
+                    m = res.metrics
+                    rows.append(
+                        {
+                            "filename": low_path.name,
+                            "method_id": self.method_id,
+                            "gt_matched": gt_path.name if gt_path else "N/A",
+                            "MLI": m.mli,
+                            "CI": m.ci,
+                            "Entropy": m.entropy,
+                            "AG": m.ag,
+                            "Z_Reference": m.z_reference,
+                            "PSNR": m.psnr if m.has_ground_truth else None,
+                            "SSIM": m.ssim if m.has_ground_truth else None,
+                            "MAE": m.mae if m.has_ground_truth else None,
+                            "MSE": m.mse if m.has_ground_truth else None,
+                            "total_ms": res.total_ms,
+                            "device": res.device_str,
+                        }
+                    )
+                except Exception as exc:
+                    errors.append({"filename": low_path.name, "error": f"{type(exc).__name__}: {exc}"})
+
+            def _mean(key: str) -> Optional[float]:
+                vals = [r[key] for r in rows if r.get(key) is not None and np.isfinite(r[key])]
+                return float(np.mean(vals)) if vals else None
+
+            aggregate = {
+                "method_id": self.method_id,
+                "num_total": total,
+                "num_succeeded": len(rows),
+                "num_failed": len(errors),
+                "MLI": _mean("MLI"),
+                "CI": _mean("CI"),
+                "Entropy": _mean("Entropy"),
+                "AG": _mean("AG"),
+                "Z_Reference": _mean("Z_Reference"),
+                "PSNR": _mean("PSNR"),
+                "SSIM": _mean("SSIM"),
+                "MAE": _mean("MAE"),
+                "MSE": _mean("MSE"),
+                "mean_ms": _mean("total_ms"),
+            }
+            self.progress.emit(100, f"Hoàn tất: {len(rows)}/{total} ảnh thành công, {len(errors)} lỗi.")
+            self.finished_batch.emit(
+                {
+                    "rows": rows,
+                    "aggregate": aggregate,
+                    "errors": errors,
+                    "method_id": self.method_id,
+                    "saved_dir": str(self.output_dir) if self.output_dir else "",
+                }
+            )
+        except Exception as exc:
+            self.failed.emit(f"{type(exc).__name__}: {exc}")

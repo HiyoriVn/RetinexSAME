@@ -1,0 +1,7 @@
+stage,model_or_method,status,notes
+V0-V3 Backbone,RetinexFormer Baseline -> V3_Real_best.pth,NOT VERIFIED (raw logs not bundled),Pretrained starting checkpoint referenced in V4_pilot.json
+V4 Metric-Aware,M01 V4_best_z.pth,VERIFIED,"Val Z=2.3408, PSNR=18.86; Test Z=2.2641, PSNR=16.6315, SSIM=0.7817"
+SAME V2.1 D04,M02 V4 -> D04,VERIFIED,"Val Z=3.1896, PSNR=14.83; Test Z=3.6693, PSNR=12.5587, SSIM=0.4104"
+V5 Restoration / Zero-DCE / GT Oracle / Regional Grad,Historical exploratory studies,NOT VERIFIED (raw CSVs not bundled),Conceptual findings documented in defense kit; not interpolated
+V6 Analytical,"M03 Tone_pilot, M04 SAME_F, M05 SAME_D",VERIFIED,"M05 highest Test Z=3.9212 (Val-selected); M04 Pareto-dominates D04 on (Z,PSNR)"
+V6 Learnable & Capacity Fusion,"M06 B/500, M07 C+D04, M08 D+D04, M09 E/250, M10 E+D04",VERIFIED,"M09 best restoration PSNR=18.0605 dB, SSIM=0.7974 (+1.43 dB vs V4)"

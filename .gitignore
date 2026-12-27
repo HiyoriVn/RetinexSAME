@@ -51,3 +51,6 @@ research/imported_bundle/
 algorithms/authoritative/*.py
 samples/imported_demo/
 
+# Large high-res comparison PNGs from Final Benchmark Report (~48MB total; kept locally)
+research/final_benchmark/figures/comparison_*.png
+

@@ -1,54 +1,63 @@
-# Scientific Verification — Low-Light Image Enhancement Studio
+# SCIENTIFIC VERIFICATION — Metrics & Final Benchmark V6
 
-Tài liệu xác minh tính đúng đắn khoa học cho từng thuật toán, chỉ số và mô-đun trong ứng dụng.
-
----
-
-## 1. Retinexformer Backbone (`models/retinexformer_arch.py`, `models/retinexformer_adapter.py`)
-
-- **Original Source & Paper:** Yuanhao Cai et al., *"Retinexformer: One-stage Retinex-based Transformer for Low-light Image Enhancement"*, ICCV 2023. Official repository: `caiyuanhao1998/Retinexformer` (`basicsr/models/archs/RetinexFormer_arch.py`), MIT License.
-- **Configuration Verified Against Source:** `in_channels=3`, `out_channels=3`, `n_feat=40`, `stage=1`, `level=2`, `num_blocks=[1, 2, 2]`, tổng `1,605,923` tham số.
-- **Input / Output Conventions:**
-  - Input: RGB `float32` tensor `(1, 3, H_pad, W_pad)` trong `[0, 1]`, đệm biên `reflect` cho `H, W` chia hết cho `4`.
-  - Output: RGB `float32` array `(orig_H, orig_W, 3)` trong `[0, 1]` sau khi cắt bỏ padding và kẹp miền.
-- **Verified Tensor Dimensions (Measured via PyTorch Forward Hooks on 128×128):**
-  - `Illumination_Estimator`: `[1, 3, 128, 128] → ([1, 40, 128, 128], [1, 3, 128, 128])`
-  - `Denoiser.embedding`: `[1, 3, 128, 128] → [1, 40, 128, 128]`
-  - `Denoiser.encoder[0].IGAB`: `[1, 40, 128, 128] → [1, 40, 128, 128]` → Down → `[1, 80, 64, 64]`
-  - `Denoiser.encoder[1].IGAB`: `[1, 80, 64, 64] → [1, 80, 64, 64]` → Down → `[1, 160, 32, 32]`
-  - `Denoiser.bottleneck (IGAB)`: `[1, 160, 32, 32] → [1, 160, 32, 32]`
-  - `Denoiser.decoder[0]` → `[1, 80, 64, 64]`; `Denoiser.decoder[1]` → `[1, 40, 128, 128]`
-  - `Denoiser.mapping`: `[1, 40, 128, 128] → [1, 3, 128, 128]` + residual `I_lu`.
-- **Verification Procedure:** `tests/test_inference.py` kiểm thử suy luận CPU trên ảnh kích thước lẻ `(37, 53, 3)`, kiểm thử 15 forward hooks, nạp checkpoint & xác minh SHA256.
-- **Known Limitations:** Trọng số huấn luyện `V4_best_z.pth` (SHA256 `fdd3c73bca95bd092cb1c9798eae9addf30e26cc6c7bc4774a829fd6224b29fe`) chưa có trong workspace; do đó **V4 trained inference status = BLOCKED (awaiting checkpoint file)**.
+> **Verification Date:** 2026-12-27  
+> **Official Competition Scoring Specification:** **`OFFICIAL SCORING NOT VERIFIED`** (no official competition prompt PDF/document specifying leaderboard aggregation was found on the local machine; Z-Reference is strictly reported as a fixed-reference research score).  
+> **Machine-Readable Audit Artifacts:**
+> - [`research/audit/benchmark_recomputed.csv`](../research/audit/benchmark_recomputed.csv)
+> - [`research/audit/benchmark_parity.csv`](../research/audit/benchmark_parity.csv)
+> - [`research/audit/metric_formula_verification.json`](../research/audit/metric_formula_verification.json)
 
 ---
 
-## 2. SAME V2.1 D04 vs. SAME Reference Prototype (`algorithms/same_adapter.py`)
+## 1. Metric Evaluator Audit (`core/metrics.py` vs `algorithms/v6_research/competition_metrics.py`)
 
-- **Strict Architectural Separation:**
-  - `AuthoritativeSameD04` (`algorithm_id="same_d04"`): Binds **exclusively** to the authoritative research files (`same_enhancement.py` / `same_v21.py`) imported from the Kaggle deployment bundle into `algorithms/authoritative/`. Never silently falls back to the prototype; raises `FileNotFoundError` when absent.
-  - `SameReferencePrototype` (`algorithm_id="same_reference_prototype"`): Standalone non-authoritative prototype simulating D04 parameters (`clip=6, gains=(12,6,0.5), detail_mix=0.25, gamma=0.95, parallel, alpha=1.0`), explicitly tagged `is_authoritative_verified=False`.
-- **Verification Procedure:** `tests/test_algorithms.py` verifies both strict failure of `AuthoritativeSameD04` without supplied source, dynamic binding when `same_v21.py` is supplied, and parameter handling of `SameReferencePrototype`.
-- **Known Limitations:** Authoritative SAME D04 numerical verification is **BLOCKED** until `same_enhancement.py`, `same_v21.py`, and reference inference outputs are imported from the Kaggle ZIP bundle.
+| Check | Specification | Verified Implementation | Status |
+|---|---|---|---|
+| 1. Channel order | RGB uint8 HWC | `core/image_io.py` converts BGR→RGB on load; evaluator takes RGB uint8 | **PASS** |
+| 2. CIELAB L* | `clip(rgb2lab(rgb/255.0)[:, :, 0] / 100.0, 0, 1)` | Exact delegation to `competition_metrics.calculate_metrics` | **PASS** |
+| 3. CI | Population std (`ddof=0`) | `L.std(ddof=0)` | **PASS** |
+| 4. Entropy | `rint(L*255).astype(uint8)`, 256 bins, `log2` | `np.bincount(..., minlength=256)`, `-(p * np.log2(p)).sum()` | **PASS** |
+| 5. AG | Shared forward differences, **no** `/ sqrt(2)` | `np.sqrt(dx**2 + dy**2).mean()` | **PASS** |
+| 6. PSNR / SSIM | `data_range=255`, `channel_axis=-1` | `skimage.metrics` on uint8; `inf` when identical | **PASS** |
+| 7. MAE / MSE | Float64 RGB normalized to `[0, 1]` | `np.abs(rgb - gt_float).mean()`, `((rgb - gt_float)**2).mean()` | **PASS** |
+| 8. Reference Matrix | Fixed 5×4 `REFERENCE`, `MU`, `SIGMA` (`ddof=0`) | Exact hardcoded `REFERENCE` in `core/metrics.py` & `configs/metrics_reference.json` | **PASS** |
+| 9. Frozen Reference | Never recomputed on user/test set | Verified static `MU`, `SIGMA` | **PASS** |
+| 10. Missing GT | `PSNR/SSIM/MAE/MSE` must be `None` → `N/A` | Verified in `MetricReport` and GUI (`N/A`) | **PASS** |
 
 ---
 
-## 3. Competition Metric Evaluator (`core/metrics.py`)
+## 2. Independent Recomputation from `test_metrics_per_image.csv` (1,000 Evaluations)
 
-- **Conventions (Aligned with Kaggle Evaluator Specification; Parity NOT Yet Claimed):**
-  - Uses `skimage.color.rgb2lab` on RGB float64 images normalized to `[0.0, 1.0]` (NOT OpenCV Lab):
-    - `L_norm = np.clip(rgb2lab(rgb_f64)[:, :, 0] / 100.0, 0.0, 1.0)`
-    - `L_u8 = np.rint(L_norm * 255.0).astype(np.uint8)` for 256-bin histogram entropy.
-  - `MLI = mean(L_norm)`, `CI = std(L_norm, ddof=0)`.
-  - `Entropy`: Shannon entropy (bits) on 256-bin histogram of `L_u8`.
-  - `AG`: shared upper-left finite differences `dx = L[:-1, 1:] - L[:-1, :-1]`, `dy = L[1:, :-1] - L[:-1, :-1]`, `mean(sqrt((dx^2 + dy^2)/2))`.
-  - `PSNR, SSIM, MAE, MSE, Error Map`: computed ONLY when Ground Truth is supplied.
-  - `Z-Reference`: explicitly labelled as Fixed-Reference Research Score; `MetricReport.evaluator_parity_verified = False`.
-- **Numerical Examples Verified in `tests/test_metrics.py`:**
-  - Constant image: `CI = 0.0`, `Entropy = 0.0`, `AG = 0.0`.
-  - Identical images: `PSNR = inf`, `SSIM = 1.0`, `MSE = 0.0`, `MAE = 0.0`.
-  - Known entropy: 2 equiprobable levels → `1.0 bit`; 256 uniform levels → `8.0 bits`.
-  - Known AG matrix `[[0, 0.2, 0.4], [0.3, 0.5, 0.7]]` → `sqrt(0.065) = 0.25495097567963926`.
-  - Direct verification against `skimage.color.rgb2lab(rgb_f64)[:, :, 0] / 100.0`.
-- **Known Limitations:** Numerical equivalence with the authoritative Kaggle evaluator is **NOT claimed** until `competition_metrics.py` is imported via the Kaggle deployment bundle and verified by `core/bundle_regression.py`.
+- **Integrity check:** 10 methods × 100 unique test image IDs = **1,000 rows**; zero duplicate IDs per method; identical 100-image ID set across all 10 methods (**PASS**).
+- **Parity against `FINAL_RESULTS.csv`:**
+  - Max `|ΔZ|`: **`4.44 × 10⁻¹⁶`**
+  - Max `|ΔPSNR|`: **`3.55 × 10⁻¹⁵` dB**
+  - Max `|ΔSSIM|`: **`2.22 × 10⁻¹⁶`**
+- **Linearity equivalence (`mean(per-image Z)` vs `Z(mean metrics)`):** Max difference across all 10 methods is **`4.44 × 10⁻¹⁵`** (exact under fixed `MU`, `SIGMA`).
+
+| ID | Method | Recomputed Z-Ref | Recomputed PSNR | Recomputed SSIM | Max Diff vs Kaggle |
+|---|---|---:|---:|---:|---:|
+| M05 | SAME_D *(Val-selected)* | 3.921185 | 12.056314 | 0.345156 | `< 1e-15` |
+| M04 | SAME_F | 3.685309 | 12.601401 | 0.395501 | `< 1e-15` |
+| M02 | D04 | 3.669304 | 12.558703 | 0.410407 | `< 1e-15` |
+| M07 | C/500+D04 | 3.637086 | 12.735616 | 0.408386 | `< 1e-15` |
+| M08 | D/500+D04 | 3.635184 | 12.746804 | 0.408861 | `< 1e-15` |
+| M10 | E/250+D04 | 3.598980 | 12.942671 | 0.406112 | `< 1e-15` |
+| M03 | Tone_pilot | 2.275641 | 16.555748 | 0.781265 | `< 1e-15` |
+| M01 | V4 | 2.264101 | 16.631511 | 0.781735 | `< 1e-15` |
+| M06 | B/500 | 2.097659 | 17.608755 | 0.793297 | `< 1e-15` |
+| M09 | E/250 | 2.048726 | 18.060536 | 0.797415 | `< 1e-15` |
+
+---
+
+## 3. Paired Analysis, Bootstrap CI, Pareto Front & Validation Selection
+
+- **Validation Selection Confirmation (`candidate_registry.csv`):** `M05 SAME_D` achieved the highest validation Z-Reference (`val_Z = 3.37212`, `val_PSNR = 14.304`, `val_SSIM = 0.40309`) prior to final test evaluation.
+- **Paired Comparison (`M05 SAME_D` vs `M02 D04`, n = 100):**
+  - Wins on Z-Reference: **100 / 100 test images**
+  - Mean paired ΔZ: **+0.251881** — canonical Kaggle `paired_bootstrap.csv` 95% CI: **`[0.240312, 0.264415]`** *(independent 10,000-resample check with `seed=42`: `[0.240312, 0.264148]`, differing by `0.000267` on upper bound due to Monte Carlo RNG seed)*
+  - Mean paired ΔPSNR: **−0.502390 dB**
+  - Mean paired ΔSSIM: **−0.065251**
+- **Pareto Fronts (independently verified):**
+  - **Z vs PSNR:** `M09, M06, M01, M03, M10, M08, M07, M04, M05` (`M02` dominated by `M04` on both Z and PSNR)
+  - **Z vs SSIM:** `M09, M06, M01, M03, M02, M04, M05`
