@@ -1,7 +1,8 @@
-"""Phase 05 — Real Kaggle Pixel-Level Reproducibility Verifier (Level 1 & Level 2).
+"""Phase 10 — Full 100-Image Kaggle Pixel-Level Reproducibility Verifier (Level 1 & Level 2).
 
 Reads LOL-v2 Real Test Low/Normal, historical V4 Test Cache, and Final_Benchmark_Complete
-directly from ZIP archives in memory (zero disk extraction overhead).
+directly from ZIP archives in memory (zero disk extraction overhead), with per-image
+progress persistence and `--resume` support.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import io
 import json
 from pathlib import Path
 import sys
+import time
 import zipfile
 
 import numpy as np
@@ -56,10 +58,13 @@ def main() -> None:
     parser.add_argument("--lolv2-zip", default=r"C:\Users\Admin\Downloads\LOL-v2.zip")
     parser.add_argument("--v4-cache-zip", default=r"C:\Users\Admin\Downloads\RetinexSAME\Training Backup Soucre\V4_Test_Inference_Cache.zip")
     parser.add_argument("--complete-zip", default=r"C:\Users\Admin\OneDrive\Pictures\Final_Benchmark_Complete.zip")
-    parser.add_argument("--limit", type=int, default=10, help="Number of LOL-v2 Real Test images to verify (max 100).")
+    parser.add_argument("--limit", type=int, default=100, help="Number of LOL-v2 Real Test images to verify (max 100).")
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--resume", action="store_true", help="Resume from existing partial CSV files.")
+    parser.add_argument("--out-prefix", default="kaggle_repro_full100", help="Output filename prefix in research/audit/.")
     args = parser.parse_args()
 
+    t_total_start = time.perf_counter()
     lolv2_p = Path(args.lolv2_zip)
     v4cache_p = Path(args.v4_cache_zip)
     complete_p = Path(args.complete_zip)
@@ -71,57 +76,66 @@ def main() -> None:
     audit_dir = REPO_ROOT / "research" / "audit"
     audit_dir.mkdir(parents=True, exist_ok=True)
 
-    # Load Kaggle per-image reference table
+    l1_path = audit_dir / f"{args.out_prefix}_level1.csv"
+    l2_path = audit_dir / f"{args.out_prefix}_level2.csv"
+    summary_path = audit_dir / f"{args.out_prefix}_summary.json"
+
     kaggle_rows = {}
     with (fb / "test_metrics_per_image.csv").open("r", encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
             kaggle_rows[(r["id"], r["image"])] = r
 
-    # Pick deterministic image IDs (prioritizing visual_selection.json if available)
-    vis_ids = []
-    vis_json = fb / "visual_selection.json"
-    if vis_json.exists():
-        raw_vis = json.loads(vis_json.read_text(encoding="utf-8"))
-        if isinstance(raw_vis, list):
-            vis_ids = [str(x) for x in raw_vis]
-        elif isinstance(raw_vis, dict):
-            for v in raw_vis.values():
-                if isinstance(v, list):
-                    vis_ids.extend(str(x) for x in v)
-
     all_ids = sorted({img for (_, img) in kaggle_rows.keys()})
-    selected_ids = []
-    for vid in vis_ids:
-        stem = Path(vid).stem
-        for aid in all_ids:
-            if stem in aid and aid not in selected_ids:
-                selected_ids.append(aid)
-    for aid in all_ids:
-        if len(selected_ids) >= args.limit:
-            break
-        if aid not in selected_ids:
-            selected_ids.append(aid)
-    selected_ids = selected_ids[: args.limit]
-    print(f"Selected {len(selected_ids)} real LOL-v2 Real Test images: {selected_ids}")
+    selected_ids = all_ids[: args.limit]
+
+    # Resume support
+    level1_rows = []
+    level2_rows = []
+    done_images = set()
+    if args.resume and l1_path.exists() and l2_path.exists():
+        with l2_path.open("r", encoding="utf-8", newline="") as f:
+            level2_rows = list(csv.DictReader(f))
+        with l1_path.open("r", encoding="utf-8", newline="") as f:
+            level1_rows = list(csv.DictReader(f))
+        l2_imgs = {r["image"] for r in level2_rows}
+        l1_counts = {}
+        for r in level1_rows:
+            l1_counts[r["image"]] = l1_counts.get(r["image"], 0) + 1
+        done_images = {img for img in l2_imgs if l1_counts.get(img, 0) == 10}
+        # Trim any incomplete image rows
+        level1_rows = [r for r in level1_rows if r["image"] in done_images]
+        level2_rows = [r for r in level2_rows if r["image"] in done_images]
+        print(f"Resuming: {len(done_images)}/{len(selected_ids)} images already completed.", flush=True)
 
     engine = V6InferenceEngine(project_root=REPO_ROOT)
 
-    level1_rows = []
-    level2_rows = []
+    l1_fields = [
+        "id", "method", "image", "pixel_exact_equal", "raw_sha256_match",
+        "max_abs_diff_u8", "pixel_mae_u8", "pair_psnr_db", "pair_ssim",
+        "delta_Z", "delta_PSNR", "delta_SSIM", "method_ms", "metric_pass",
+    ]
+    l2_fields = [
+        "image", "device", "v4_ms", "shape", "pixel_exact_equal", "raw_sha256_match",
+        "max_abs_diff_u8", "pixel_mae_u8", "pair_psnr_db", "pair_ssim",
+        "delta_Z", "delta_PSNR", "delta_SSIM", "metric_pass",
+    ]
 
     with zipfile.ZipFile(lolv2_p, "r") as z_lol, zipfile.ZipFile(v4cache_p, "r") as z_v4, zipfile.ZipFile(complete_p, "r") as z_comp:
         lol_names = {Path(n).name: n for n in z_lol.namelist() if "Real_captured/Test/" in n and not n.endswith("/")}
         v4_names = {Path(n).stem: n for n in z_v4.namelist() if n.endswith(".png")}
-        comp_names = [n for n in z_comp.namelist() if n.endswith(".png")]
+        comp_map = {}
+        for n in z_comp.namelist():
+            if n.endswith(".png"):
+                parts = n.split("/")
+                for spec in CANONICAL_METHODS:
+                    if spec.id in parts:
+                        comp_map[(spec.id, Path(n).stem)] = n
+                        break
 
-        def find_complete_member(mid: str, img_id: str) -> str | None:
-            stem = Path(img_id).stem
-            for n in comp_names:
-                if f"/{mid}/" in f"/{n}" and Path(n).stem == stem:
-                    return n
-            return None
-
-        for img_id in selected_ids:
+        for idx, img_id in enumerate(selected_ids, 1):
+            if img_id in done_images:
+                continue
+            t_img = time.perf_counter()
             stem = Path(img_id).stem
             digits = "".join(ch for ch in stem if ch.isdigit())
             low_member = lol_names.get(f"low{digits}.png")
@@ -133,28 +147,31 @@ def main() -> None:
             gt_u8 = _read_png_rgb_u8(z_lol, gt_member)
             v4_cache_u8 = _read_png_rgb_u8(z_v4, v4_member)
 
-            # LEVEL 2: Fresh V4 inference from Low RGB vs historical V4 cache
+            # LEVEL 2: Fresh V4 inference vs historical V4 cache
             fresh_v4_u8, v4_ms, dev_str = engine.run_v4_backbone(low_u8, device_preference=args.device)
             l2_cmp = _pixel_compare(fresh_v4_u8, v4_cache_u8)
             m_fresh = evaluate_image(fresh_v4_u8, gt_rgb=gt_u8)
             k_m01 = kaggle_rows[("M01", img_id)]
-            l2_row = {
+            l2_dz = abs(m_fresh.z_reference - float(k_m01["Z"]))
+            l2_dp = abs(m_fresh.psnr - float(k_m01["PSNR"]))
+            l2_ds = abs(m_fresh.ssim - float(k_m01["SSIM"]))
+            level2_rows.append({
                 "image": img_id,
                 "device": dev_str,
                 "v4_ms": round(v4_ms, 2),
                 "shape": f"{fresh_v4_u8.shape[0]}x{fresh_v4_u8.shape[1]}",
                 **l2_cmp,
-                "delta_Z": abs(m_fresh.z_reference - float(k_m01["Z"])),
-                "delta_PSNR": abs(m_fresh.psnr - float(k_m01["PSNR"])),
-                "delta_SSIM": abs(m_fresh.ssim - float(k_m01["SSIM"])),
-            }
-            level2_rows.append(l2_row)
+                "delta_Z": l2_dz,
+                "delta_PSNR": l2_dp,
+                "delta_SSIM": l2_ds,
+                "metric_pass": (l2_dz <= 0.002 and l2_dp <= 0.02 and l2_ds <= 0.002),
+            })
 
-            # LEVEL 1: Post-processing/fusion reproduction from historical V4 cache (M01..M10)
+            # LEVEL 1: 10 pipelines reusing historical V4 cache
             for spec in CANONICAL_METHODS:
                 res = engine.run_method(spec.id, low_u8, v4_u8=v4_cache_u8, gt_rgb=gt_u8, device_preference=args.device)
                 k_row = kaggle_rows[(spec.id, img_id)]
-                comp_m = find_complete_member(spec.id, img_id)
+                comp_m = comp_map.get((spec.id, stem))
                 pix_cmp = (
                     _pixel_compare(res.output_u8, _read_png_rgb_u8(z_comp, comp_m))
                     if comp_m
@@ -171,33 +188,79 @@ def main() -> None:
                     "delta_Z": dz,
                     "delta_PSNR": dp,
                     "delta_SSIM": ds,
+                    "method_ms": round(res.method_ms, 2),
                     "metric_pass": (dz <= 0.002 and dp <= 0.02 and ds <= 0.002),
                 })
 
-    with (audit_dir / "kaggle_repro_level1.csv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(level1_rows[0].keys()))
-        w.writeheader()
-        w.writerows(level1_rows)
+            # Persist checkpoint after every image
+            with l1_path.open("w", encoding="utf-8", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=l1_fields)
+                w.writeheader()
+                w.writerows(level1_rows)
+            with l2_path.open("w", encoding="utf-8", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=l2_fields)
+                w.writeheader()
+                w.writerows(level2_rows)
 
-    with (audit_dir / "kaggle_repro_level2.csv").open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(level2_rows[0].keys()))
-        w.writeheader()
-        w.writerows(level2_rows)
+            if idx % 10 == 0 or idx == len(selected_ids):
+                elapsed = time.perf_counter() - t_total_start
+                print(f"[{idx}/{len(selected_ids)}] {img_id} done ({time.perf_counter()-t_img:.1f}s) | total={elapsed:.1f}s", flush=True)
 
-    l1_pass = sum(1 for r in level1_rows if r["metric_pass"])
-    l1_exact = sum(1 for r in level1_rows if r["pixel_exact_equal"] is True)
-    l1_max_dz = max(r["delta_Z"] for r in level1_rows)
-    l1_max_dp = max(r["delta_PSNR"] for r in level1_rows)
-    l1_max_ds = max(r["delta_SSIM"] for r in level1_rows)
+    # Aggregate summary
+    def _to_bool(v):
+        return v is True or str(v).lower() == "true"
 
-    l2_max_dz = max(r["delta_Z"] for r in level2_rows)
-    l2_max_dp = max(r["delta_PSNR"] for r in level2_rows)
-    l2_max_ds = max(r["delta_SSIM"] for r in level2_rows)
-    l2_max_pix = max(r["max_abs_diff_u8"] for r in level2_rows)
-    l2_mean_mae = float(np.mean([r["pixel_mae_u8"] for r in level2_rows]))
+    l1_pass = sum(1 for r in level1_rows if _to_bool(r["metric_pass"]))
+    l1_exact = sum(1 for r in level1_rows if _to_bool(r["pixel_exact_equal"]))
+    l2_pass = sum(1 for r in level2_rows if _to_bool(r["metric_pass"]))
+    l2_exact = sum(1 for r in level2_rows if _to_bool(r["pixel_exact_equal"]))
 
-    print(f"LEVEL 1 ({len(level1_rows)} evals): metric_pass={l1_pass}/{len(level1_rows)}, pixel_exact={l1_exact}/{len(level1_rows)}, max |dZ|={l1_max_dz:.6f}, max |dPSNR|={l1_max_dp:.6f}, max |dSSIM|={l1_max_ds:.6f}")
-    print(f"LEVEL 2 ({len(level2_rows)} evals): max_abs_diff_u8={l2_max_pix}, mean_pixel_mae_u8={l2_mean_mae:.6f}, max |dZ|={l2_max_dz:.6f}, max |dPSNR|={l2_max_dp:.6f}, max |dSSIM|={l2_max_ds:.6f}")
+    per_method = {}
+    for spec in CANONICAL_METHODS:
+        mrows = [r for r in level1_rows if r["id"] == spec.id]
+        per_method[spec.id] = {
+            "method": spec.short_name,
+            "n": len(mrows),
+            "metric_pass": sum(1 for r in mrows if _to_bool(r["metric_pass"])),
+            "pixel_exact": sum(1 for r in mrows if _to_bool(r["pixel_exact_equal"])),
+            "max_delta_Z": max(float(r["delta_Z"]) for r in mrows),
+            "max_delta_PSNR": max(float(r["delta_PSNR"]) for r in mrows),
+            "max_delta_SSIM": max(float(r["delta_SSIM"]) for r in mrows),
+            "mean_method_ms": float(np.mean([float(r["method_ms"]) for r in mrows])),
+        }
+
+    summary = {
+        "n_images": len(selected_ids),
+        "device": args.device,
+        "total_elapsed_s": round(time.perf_counter() - t_total_start, 2),
+        "thresholds": {"delta_Z": 0.002, "delta_PSNR": 0.02, "delta_SSIM": 0.002},
+        "level1": {
+            "total_evals": len(level1_rows),
+            "metric_pass": l1_pass,
+            "metric_fail": len(level1_rows) - l1_pass,
+            "pixel_exact": l1_exact,
+            "max_delta_Z": max(float(r["delta_Z"]) for r in level1_rows),
+            "max_delta_PSNR": max(float(r["delta_PSNR"]) for r in level1_rows),
+            "max_delta_SSIM": max(float(r["delta_SSIM"]) for r in level1_rows),
+            "per_method": per_method,
+        },
+        "level2": {
+            "total_evals": len(level2_rows),
+            "metric_pass": l2_pass,
+            "metric_fail": len(level2_rows) - l2_pass,
+            "pixel_exact": l2_exact,
+            "max_abs_diff_u8": max(int(r["max_abs_diff_u8"]) for r in level2_rows),
+            "mean_pixel_mae_u8": float(np.mean([float(r["pixel_mae_u8"]) for r in level2_rows])),
+            "mean_v4_ms": float(np.mean([float(r["v4_ms"]) for r in level2_rows])),
+            "max_delta_Z": max(float(r["delta_Z"]) for r in level2_rows),
+            "max_delta_PSNR": max(float(r["delta_PSNR"]) for r in level2_rows),
+            "max_delta_SSIM": max(float(r["delta_SSIM"]) for r in level2_rows),
+        },
+    }
+    summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print("=== FULL REPRODUCIBILITY SUMMARY ===", flush=True)
+    print(json.dumps({k: v for k, v in summary.items() if k != "level1"}, indent=2), flush=True)
+    print(f"LEVEL 1: {l1_pass}/{len(level1_rows)} PASS, pixel_exact={l1_exact}/{len(level1_rows)}, max dZ={summary['level1']['max_delta_Z']:.6f}, dPSNR={summary['level1']['max_delta_PSNR']:.6f}, dSSIM={summary['level1']['max_delta_SSIM']:.6f}", flush=True)
 
 
 if __name__ == "__main__":

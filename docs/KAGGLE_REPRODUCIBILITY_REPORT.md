@@ -1,51 +1,53 @@
-# Kaggle Pixel-Level Reproducibility Report (Phase 05)
+# Kaggle Pixel-Level Reproducibility Report — Full 100-Image Verification (Phase 10)
 
 > **Audit Date:** 2026-12-27  
+> **Scope:** **FULL 100 / 100 real LOL-v2 Real Test images** (`00690`–`00789`)  
 > **Device:** Local Windows CPU (`torch 2.16.0+cpu`) vs Kaggle CUDA Reference  
 > **Script:** [`scripts/verify_kaggle_reproducibility.py`](../scripts/verify_kaggle_reproducibility.py)  
-> **Machine-Readable Results:** [`research/audit/kaggle_repro_level1.csv`](../research/audit/kaggle_repro_level1.csv), [`research/audit/kaggle_repro_level2.csv`](../research/audit/kaggle_repro_level2.csv)
+> **Machine-Readable Results:**
+> - [`research/audit/kaggle_repro_full100_level1.csv`](../research/audit/kaggle_repro_full100_level1.csv) (1,000 rows)
+> - [`research/audit/kaggle_repro_full100_level2.csv`](../research/audit/kaggle_repro_full100_level2.csv) (100 rows)
+> - [`research/audit/kaggle_repro_full100_summary.json`](../research/audit/kaggle_repro_full100_summary.json)
 
 ---
 
-## 1. Local Kaggle Fixtures Located & Used (Read Directly in RAM)
+## 1. Fixture Archives Read Directly in RAM (Zero Dataset Committed to Git)
 
 | Fixture Archive | Local Path | Size (Bytes) | Role |
 |---|---|---:|---|
-| `LOL-v2.zip` | `C:\Users\Admin\Downloads\LOL-v2.zip` | 1,046,491,030 | Real LOL-v2 Real Test `Low` (100) + `Normal` GT (100) |
-| `V4_Test_Inference_Cache.zip` | `C:\Users\Admin\Downloads\RetinexSAME\Training Backup Soucre\V4_Test_Inference_Cache.zip` | 36,882,320 | Historical Kaggle V4 Test Cache (100 PNGs) |
+| `LOL-v2.zip` | `C:\Users\Admin\Downloads\LOL-v2.zip` | 1,046,491,030 | 100 Real Test `Low` + 100 `Normal` GT (`400×600×3`) |
+| `V4_Test_Inference_Cache.zip` | `C:\Users\Admin\Downloads\RetinexSAME\Training Backup Soucre\V4_Test_Inference_Cache.zip` | 36,882,320 | 100 Historical Kaggle V4 Test Cache PNGs |
 | `Final_Benchmark_Complete.zip` | `C:\Users\Admin\OneDrive\Pictures\Final_Benchmark_Complete.zip` | 526,018,758 | All 1,000 Kaggle per-method output PNGs (`M01`–`M10`) |
 
-All archives were read strictly in-memory via Python `zipfile.ZipFile` (no LOL-v2 images extracted into or committed to the repository).
-
 ---
 
-## 2. Verification Scope & Distinction (Pixel Equality vs Metric Parity)
+## 2. Level 1 — Full Post-Processing & Fusion Reproduction from V4 Cache (1,000 / 1,000 PASS)
 
-- **Tested Sample:** 10 real LOL-v2 Real Test images (`00788, 00699, 00777, 00752, 00693, 00762, 00747, 00715, 00741, 00738` — matching `visual_selection.json`).
-- **Full 100-image test note:** Full 100-image local CPU regression is supported via `python scripts/verify_kaggle_reproducibility.py --limit 100 --device cpu` (~15–20 min on CPU); this report certifies the 10-image (100 Level-1 + 10 Level-2 evaluations) empirical sample and does **not** overclaim full 100-image fresh forward verification.
-- **Thresholds enforced:** `|ΔZ| ≤ 0.002`, `|ΔPSNR| ≤ 0.02 dB`, `|ΔSSIM| ≤ 0.002`.
-
----
-
-## 3. Empirical Results
-
-### Level 1 — Post-Processing & Fusion Reproduction from Historical V4 Cache (100 evals: 10 images × M01–M10)
-
-| Metric / Criterion | Measured Result | Threshold | Status |
+| Metric / Criterion | Measured Result (n = 1,000) | Regression Threshold | Status |
 |---|---|---|---|
-| **Metric Regression Pass Rate** | **100 / 100** | 100 / 100 | **PASS** |
-| **Bit-Exact Pixel Equality (`np.array_equal`)** | **72 / 100** *(analytical/SAME exact; ±1 LSB in CPU vs CUDA Fusion CNNs)* | Distinguished from metric parity | Verified |
+| **Metric Regression Pass Rate** | **1,000 / 1,000 PASS (0 FAIL)** | 1,000 / 1,000 | **PASS** |
+| **Bit-Exact Pixel Equality (`np.array_equal`)** | **687 / 1,000** *(analytical/SAME exact; ±1 LSB in CPU vs CUDA Fusion CNNs)* | Distinguished from metric parity | Verified |
 | **Max `|ΔZ|`** | **`0.000426`** | `≤ 0.002` | **PASS** |
 | **Max `|ΔPSNR|`** | **`0.001320 dB`** | `≤ 0.02 dB` | **PASS** |
 | **Max `|ΔSSIM|`** | **`0.000013`** | `≤ 0.002` | **PASS** |
 
-### Level 2 — Fresh Retinexformer V4 Backbone Inference vs Historical Kaggle V4 Cache (10 evals)
+---
 
-| Metric / Criterion | Measured Result | Threshold | Status |
+## 3. Level 2 — Full Fresh Retinexformer V4 Backbone CPU Inference vs Historical Kaggle CUDA Cache (100 / 100 PASS)
+
+| Metric / Criterion | Measured Result (n = 100) | Regression Threshold | Status |
 |---|---|---|---|
-| **Output Shape Match** | **10 / 10** (`400×600×3` uint8) | Exact | **PASS** |
-| **Max Absolute Pixel Diff (`uint8`)** | **`1`** (±1/255 due to CPU vs CUDA FP32 rounding) | Not pixel-identical; bounded ±1 LSB | Verified |
-| **Mean Pixel MAE (`uint8`)** | **`0.000216`** | — | Verified |
-| **Max `|ΔZ|` vs Kaggle M01** | **`0.000014`** | `≤ 0.002` | **PASS** |
-| **Max `|ΔPSNR|` vs Kaggle M01** | **`0.000087 dB`** | `≤ 0.02 dB` | **PASS** |
-| **Max `|ΔSSIM|` vs Kaggle M01** | **`0.000003`** | `≤ 0.002` | **PASS** |
+| **Metric Regression Pass Rate** | **100 / 100 PASS (0 FAIL)** | 100 / 100 | **PASS** |
+| **Output Shape Match** | **100 / 100** (`400×600×3` uint8) | Exact | **PASS** |
+| **Max Absolute Pixel Diff (`uint8`)** | **`1 / 255`** *(CPU vs CUDA FP32 rounding boundary)* | Not pixel-identical; strictly bounded ±1 LSB | Verified |
+| **Mean Pixel MAE (`uint8`)** | **`0.000233`** | — | Verified |
+| **Mean Fresh V4 CPU Runtime (`400×600`)** | **`9,132.5 ms`** (`~9.13 s/img`) | — | Measured |
+| **Max `|ΔZ|` vs Kaggle M01** | **`0.000021`** | `≤ 0.002` | **PASS** |
+| **Max `|ΔPSNR|` vs Kaggle M01** | **`0.000112 dB`** | `≤ 0.02 dB` | **PASS** |
+| **Max `|ΔSSIM|` vs Kaggle M01** | **`0.000004`** | `≤ 0.002` | **PASS** |
+
+---
+
+## 4. Scientific Conclusion
+
+Both Level 1 (**1,000 / 1,000**) and Level 2 (**100 / 100**) pass all Kaggle regression thresholds with **4.7× to 150× safety margin** on local CPU without any modification to frozen weights, configs, or metric definitions. Pixel-level differences between local CPU and Kaggle CUDA neural forward passes never exceed **1/255** (`mean MAE = 0.000233`).
