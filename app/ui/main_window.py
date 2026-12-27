@@ -27,8 +27,10 @@ from app.ui.workspace_compare import CompareBatchWorkspace
 from app.ui.workspace_enhancement import EnhancementWorkspace
 from app.ui.workspace_evaluation import EvaluationWorkspace
 from app.ui.workspace_math_lab import MathLabWorkspace
+from app.ui.model_setup_dialog import ModelSetupDialog
 from core.bundle_importer import import_kaggle_bundle
 from core.device_manager import DeviceManager
+from core.model_downloader import check_checkpoints_status
 from core.pipeline import EnhancementPipeline, PipelineResult
 from core.v6_engine import V6InferenceEngine
 
@@ -98,6 +100,10 @@ class MainWindow(QMainWindow):
         self.btn_import_bundle = QPushButton("Nhập gói Kaggle (.zip)...")
         self.btn_import_bundle.clicked.connect(self.import_kaggle_bundle_dialog)
         side_layout.addWidget(self.btn_import_bundle)
+
+        self.btn_model_setup = QPushButton("Kiểm tra / Tải Checkpoint V6...")
+        self.btn_model_setup.clicked.connect(self.open_model_setup_dialog)
+        side_layout.addWidget(self.btn_model_setup)
 
         side_layout.addStretch(1)
 
@@ -182,6 +188,20 @@ class MainWindow(QMainWindow):
         if report.warnings:
             summary_lines.append("Cảnh báo:\n• " + "\n• ".join(report.warnings))
         QMessageBox.information(self, "Đã nhập gói Kaggle", "\n".join(summary_lines))
+
+    def open_model_setup_dialog(self) -> None:
+        status = check_checkpoints_status(self.project_root)
+        if status.all_checkpoints_ready and status.all_15_assets_ready:
+            QMessageBox.information(
+                self,
+                "Checkpoint V6 sẵn sàng",
+                "Đủ 5/5 checkpoint đóng băng (V4, B/500, C/500, D/500, E/250) và 15/15 tài sản chuẩn hóa đều khớp SHA256. Không cần tải lại.",
+            )
+            return
+        dlg = ModelSetupDialog(project_root=self.project_root, status=status, parent=self)
+        if dlg.exec():
+            self.ws_enhancement._populate_controls()
+            self._refresh_env_status()
 
     def _switch_workspace(self, index: int) -> None:
         self.stack.setCurrentIndex(index)
