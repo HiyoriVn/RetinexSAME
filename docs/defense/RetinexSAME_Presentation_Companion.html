@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RetinexSAME V6 — Tài liệu Bổ trợ Thuyết trình Tương tác (Nhóm 3 — 66TTNT1)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg2: #111827;
+    --card: #162033;
+    --card2: #1c2942;
+    --border: #263654;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --pink: #f472b6;
+    --purple: #a78bfa;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #172554 60%, #1e1b4b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 28px;
+  }
+  .hdr-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; }
+  .uni { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan); font-weight: 600; }
+  h1 { font-size: 26px; font-weight: 800; margin: 4px 0; color: #fff; }
+  .subtitle { color: #cbd5e1; font-size: 14px; max-width: 780px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .badge {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56,189,248,.14); border: 1px solid rgba(56,189,248,.35); color: #bae6fd; font-weight: 600;
+  }
+  .badge.green { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.35); color: #bbf7d0; }
+  .badge.amber { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.35); color: #fde68a; }
+  .badge.pink  { background: rgba(244,114,182,.14); border-color: rgba(244,114,182,.35); color: #fbcfe8; }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11,17,32,.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 6px; padding: 10px 24px; overflow-x: auto;
+  }
+  nav button {
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    white-space: nowrap; transition: all .15s;
+  }
+  nav button:hover { color: #fff; background: var(--card); }
+  nav button.active {
+    color: #fff; background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: rgba(125,211,252,.5); box-shadow: 0 2px 10px rgba(37,99,235,.35);
+  }
+
+  main { max-width: 1340px; margin: 0 auto; padding: 22px 24px 60px; }
+  .panel { display: none; animation: fade .2s ease; }
+  .panel.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h2 { font-size: 17px; color: #fff; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card h3 { font-size: 14px; color: var(--cyan); margin: 10px 0 6px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .kpi {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  }
+  .kpi .k-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  .kpi .k-val { font-size: 24px; font-weight: 800; margin: 4px 0 2px; color: #fff; }
+  .kpi .k-sub { font-size: 12px; color: #94a3b8; }
+
+  .formula-box {
+    background: #0d1526; border-left: 3px solid var(--cyan); border-radius: 6px;
+    padding: 12px 14px; margin: 8px 0; font-family: "Consolas", "Cascadia Code", monospace;
+    font-size: 13px; color: #e0f2fe; overflow-x: auto;
+  }
+  .note-box {
+    background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.35);
+    border-radius: 8px; padding: 11px 14px; font-size: 13px; color: #fef3c7; margin: 10px 0;
+  }
+  .ok-box {
+    background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.35);
+    border-radius: 8px; padding: 11px 14px; font-size: 13px; color: #dcfce7; margin: 10px 0;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--bg2); color: #bae6fd; font-weight: 700; position: sticky; top: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:hover td { background: rgba(56,189,248,.06); }
+  tr.hl-comp td { background: rgba(34,197,94,.12); }
+  tr.hl-bal  td { background: rgba(56,189,248,.10); }
+  tr.hl-rest td { background: rgba(244,114,182,.11); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip {
+    background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .chip:hover, .chip.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+
+  .slider-row { display: grid; grid-template-columns: 110px 1fr 80px; align-items: center; gap: 10px; margin: 8px 0; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+  input[type="text"], input[type="number"], select {
+    background: var(--bg2); color: #fff; border: 1px solid var(--border); border-radius: 6px;
+    padding: 7px 10px; font-size: 13px;
+  }
+  .matrix-grid {
+    display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; margin: 10px 0;
+  }
+  .matrix-grid input {
+    width: 62px; text-align: center; font-family: monospace; font-weight: 700;
+  }
+  .win-grid {
+    display: grid; gap: 5px; margin: 10px 0;
+  }
+  .win-grid input {
+    width: 58px; text-align: center; font-family: monospace; font-weight: 700; padding: 6px 4px;
+  }
+  .win-grid input.center-cell {
+    border-color: var(--amber); background: #2b2112; color: #fde68a;
+  }
+
+  .timeline { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .tl-btn {
+    background: var(--bg2); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700;
+  }
+  .tl-btn.active { background: #0f766e; border-color: #2dd4bf; color: #fff; }
+
+  .qa-item {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 15px; margin-bottom: 10px;
+  }
+  .qa-q { font-weight: 700; color: #7dd3fc; font-size: 14px; margin-bottom: 6px; }
+  .qa-a { color: #e2e8f0; font-size: 13px; }
+  .qa-tag {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(167,139,250,.15); color: #ddd6fe; margin-right: 6px;
+  }
+  canvas { width: 100%; border-radius: 8px; background: #0c1322; border: 1px solid var(--border); }
+  svg.arch { width: 100%; height: auto; background: #0c1322; border: 1px solid var(--border); border-radius: 10px; }
+  .small-tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+  .t-green { background: rgba(34,197,94,.2); color: #86efac; }
+  .t-cyan  { background: rgba(56,189,248,.2); color: #7dd3fc; }
+  .t-pink  { background: rgba(244,114,182,.2); color: #f9a8d4; }
+  .t-amber { background: rgba(245,158,11,.2); color: #fde68a; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-top">
+    <div>
+      <div class="uni">Trường Đại học Thủy Lợi • Khoa Công nghệ Thông tin • Môn Xử lý ảnh • Lớp 66TTNT1</div>
+      <h1>RETINEXSAME V6 — Tài liệu Bổ trợ Thuyết trình Tương tác</h1>
+      <div class="subtitle">Tăng cường ảnh thiếu sáng bằng Retinexformer V4 (1,605,701 tham số) kết hợp hậu xử lý thích ứng cấu trúc SAME V2.1 D04, V6 Analytical &amp; V6 Learnable/Capacity Fusion CNN (26,642 tham số).</div>
+      <div class="badges">
+        <span class="badge">GVHD: TS. Đinh Phú Hùng</span>
+        <span class="badge green">Nhóm 3 • 5 Thành viên</span>
+        <span class="badge amber">LOL-v2 Real: 620 / 69 / 100</span>
+        <span class="badge pink">100% Offline • Reproducible v6.0.1</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button class="active" onclick="openTab('tab-overview', this)">1. Tổng quan &amp; Lộ trình</button>
+  <button onclick="openTab('tab-arch', this)">2. Kiến trúc &amp; Tensor Shape</button>
+  <button onclick="openTab('tab-lab', this)">3. Phòng Lab Tham số &amp; Toán</button>
+  <button onclick="openTab('tab-bench', this)">4. 10 Model M01–M10 &amp; Pareto</button>
+  <button onclick="openTab('tab-00690', this)">5. Ví dụ thật 00690</button>
+  <button onclick="openTab('tab-repro', this)">6. Tái lập 100 Ảnh &amp; Phần mềm</button>
+  <button onclick="openTab('tab-qa', this)">7. Tra cứu Phản biện (Q&amp;A)</button>
+</nav>
+
+<main>
+
+<!-- ===================== TAB 1: OVERVIEW ===================== -->
+<section id="tab-overview" class="panel active">
+  <div class="grid-3">
+    <div class="kpi" style="border-color: rgba(34,197,94,.45)">
+      <div class="k-lbl">Competition Mode — M05 SAME_D</div>
+      <div class="k-val" style="color: var(--green)">Z = 3.9212</div>
+      <div class="k-sub">PSNR 12.06 dB • SSIM 0.3452 • Thắng M02 D04 trên <b>100/100</b> ảnh test (+0.2519)</div>
+    </div>
+    <div class="kpi" style="border-color: rgba(56,189,248,.45)">
+      <div class="k-lbl">Balanced Mode — M04 SAME_F</div>
+      <div class="k-val" style="color: var(--cyan)">Z = 3.6853</div>
+      <div class="k-sub">PSNR 12.60 dB • SSIM 0.3955 • Thống trị Pareto trước M02 D04 trên cả Z &amp; PSNR</div>
+    </div>
+    <div class="kpi" style="border-color: rgba(244,114,182,.45)">
+      <div class="k-lbl">Restoration Mode — M09 E/250</div>
+      <div class="k-val" style="color: var(--pink)">PSNR = 18.06 dB</div>
+      <div class="k-sub">SSIM 0.7974 • Z = 2.0487 • Tăng <b>+1.43 dB</b> so với backbone V4 gốc (M01)</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Ba mục tiêu cốt lõi trong bài toán Tăng cường ảnh thiếu sáng (LLIE)</h2>
+    <div class="grid-3">
+      <div class="kpi">
+        <h3>1. Restoration (Phục hồi)</h3>
+        <p class="muted">Đưa ảnh về gần Ground Truth (GT) nhất, giảm nhiễu &amp; bảo toàn màu sắc. Đánh giá bằng <b>PSNR, SSIM, MAE, MSE</b>. Đại diện: <b>M09 E/250</b>, <b>M01 V4</b>.</p>
+      </div>
+      <div class="kpi">
+        <h3>2. Enhancement (Tăng cường)</h3>
+        <p class="muted">Tăng độ sáng (MLI), tương phản cục bộ (CI), độ phong phú mức xám (Entropy) và độ sắc nét biên (AG). Đại diện: <b>M02 D04</b>, <b>M04 SAME_F</b>, <b>M05 SAME_D</b>.</p>
+      </div>
+      <div class="kpi">
+        <h3>3. Trade-off &amp; Tính trung thực</h3>
+        <p class="muted"><b>Tăng Z-Reference ≠ cải thiện tuyệt đối chất lượng ảnh.</b> Đẩy mạnh CI &amp; AG làm lệch khỏi GT nên PSNR/SSIM giảm. Phần mềm cung cấp cả 3 Preset để người dùng chọn đúng mục tiêu.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Lộ trình nghiên cứu V0 → V6 (Nhấn từng giai đoạn để xem chi tiết khi thuyết trình)</h2>
+    <div class="timeline" id="timelineBtns"></div>
+    <div id="timelineDetail" class="kpi" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Thành viên Nhóm 3 — Lớp 66TTNT1 (GVHD: TS. Đinh Phú Hùng)</h2>
+    <table>
+      <thead><tr><th>STT</th><th>Họ và tên</th><th>Mã sinh viên</th><th>Phân công chính</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Ngô Lê Duy Anh</td><td>2451260972</td><td>Trình chiếu, Kiểm thử</td></tr>
+        <tr><td>2</td><td>Vũ Hoàng Duy Anh</td><td>2451260978</td><td>Trình chiếu, Báo cáo</td></tr>
+        <tr><td>3</td><td>Triệu Đức Anh</td><td>2451260977</td><td>Cơ sở lý thuyết, Nghiên cứu</td></tr>
+        <tr><td>4</td><td>Kiều Gia Bảo</td><td>2451260980</td><td>Triển khai dự án, Nghiên cứu</td></tr>
+        <tr><td>5</td><td>Bùi Văn Cương</td><td>2451260985</td><td>Nghiên cứu, Lập trình ứng dụng</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== TAB 2: ARCHITECTURE ===================== -->
+<section id="tab-arch" class="panel">
+  <div class="card">
+    <h2>Máy tính kích thước Tensor trực tiếp (Retinexformer V4 — <span style="color:var(--cyan)">n_feat=40, stage=1, num_blocks=[1,2,2]</span>)</h2>
+    <p class="muted">Thay đổi kích thước ảnh đầu vào (kể cả kích thước lẻ!) để minh họa cơ chế <b>Reflect Padding đến bội số của 4</b> và kích thước Tensor từng tầng giống hệt PyTorch Forward Hooks.</p>
+    <div class="chip-row" style="margin-top:10px; align-items:center">
+      <label class="muted">Chiều cao H:</label>
+      <input type="number" id="inpH" value="400" min="4" max="4096" style="width:90px" oninput="updateShapes()" />
+      <label class="muted">Chiều rộng W:</label>
+      <input type="number" id="inpW" value="600" min="4" max="4096" style="width:90px" oninput="updateShapes()" />
+      <button class="chip" onclick="setHW(400,600)">LOL-v2 (400×600)</button>
+      <button class="chip" onclick="setHW(240,320)">Demo (240×320)</button>
+      <button class="chip" onclick="setHW(37,53)">Ảnh lẻ (37×53)</button>
+      <button class="chip" onclick="setHW(1080,1920)">FullHD (1080×1920)</button>
+    </div>
+    <div id="shapeSummary" class="ok-box"></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Tầng / Module (models/retinexformer_arch.py)</th><th>Phép toán chính</th><th>Output Tensor Shape</th><th>Ghi chú kỹ thuật</th></tr></thead>
+        <tbody id="shapeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Sơ đồ Retinexformer V4 (Kế thừa ICCV 2023 — MIT)</h2>
+      <svg class="arch" viewBox="0 0 640 270">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker></defs>
+        <rect x="12" y="105" width="95" height="55" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="59" y="128" fill="#f8fafc" font-size="11" text-anchor="middle" font-weight="bold">Low RGB</text>
+        <text x="59" y="145" fill="#94a3b8" font-size="10" text-anchor="middle">(1, 3, Hp, Wp)</text>
+
+        <rect x="145" y="22" width="165" height="62" rx="8" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
+        <text x="227" y="44" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">Illumination Estimator</text>
+        <text x="227" y="60" fill="#bae6fd" font-size="10" text-anchor="middle">Conv1x1 → DWConv5x5 → Conv1x1</text>
+        <text x="227" y="75" fill="#7dd3fc" font-size="10" text-anchor="middle">illu_fea (40) &amp; illu_map (3)</text>
+
+        <rect x="160" y="175" width="135" height="55" rx="8" fill="#14332a" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="227" y="198" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">Light-Up (ORF)</text>
+        <text x="227" y="216" fill="#bbf7d0" font-size="10" text-anchor="middle">x_lu = x ⊙ map + x</text>
+
+        <rect x="350" y="78" width="145" height="105" rx="8" fill="#3b1d36" stroke="#f472b6" stroke-width="1.5"/>
+        <text x="422" y="102" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">Denoiser U-Net (IGT)</text>
+        <text x="422" y="120" fill="#fbcfe8" font-size="10" text-anchor="middle">Enc0(40) → Enc1(80)</text>
+        <text x="422" y="136" fill="#fbcfe8" font-size="10" text-anchor="middle">Bottleneck(160, h=4)</text>
+        <text x="422" y="152" fill="#fbcfe8" font-size="10" text-anchor="middle">Dec0(80) → Dec1(40)</text>
+        <text x="422" y="170" fill="#f9a8d4" font-size="9.5" text-anchor="middle">IG-MSA: O(HW·C²/h)</text>
+
+        <rect x="525" y="105" width="102" height="55" rx="8" fill="#2b2112" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="576" y="128" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">V4 Output</text>
+        <text x="576" y="145" fill="#fde68a" font-size="10" text-anchor="middle">x_lu + D → u8</text>
+
+        <line x1="107" y1="120" x2="145" y2="55" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="107" y1="145" x2="160" y2="200" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="227" y1="84" x2="227" y2="175" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="310" y1="55" x2="350" y2="108" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="295" y1="200" x2="350" y2="152" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="495" y1="132" x2="525" y2="132" stroke="#f472b6" stroke-width="1.5" marker-end="url(#arr)"/>
+      </svg>
+      <p class="muted" style="margin-top:8px"><b>Phân định đóng góp:</b> Retinexformer kế thừa ICCV 2023 (1,605,701 tham số). Nhóm 3 tự thiết kế loss metric-aware V4, toàn bộ SAME V2.1 D04, V6 Analytical (M03–M05), V6 Learnable/Capacity Fusion CNN (M06–M10) và phần mềm 7 workspace.</p>
+    </div>
+
+    <div class="card">
+      <h2>Sơ đồ SAME V2.1 D04 &amp; V6 Fusion CNN (Nhóm phát triển)</h2>
+      <svg class="arch" viewBox="0 0 640 270">
+        <rect x="10" y="16" width="620" height="112" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="1.2"/>
+        <text x="22" y="34" fill="#86efac" font-size="11" font-weight="bold">SAME V2.1 D04 (same_v21.py — Không huấn luyện, đóng băng 11 siêu tham số)</text>
+        <rect x="22" y="48" width="110" height="62" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+        <text x="77" y="74" fill="#fff" font-size="10.5" text-anchor="middle" font-weight="bold">rgb2lab → L</text>
+        <text x="77" y="92" fill="#94a3b8" font-size="9.5" text-anchor="middle">Structure S, σ_n</text>
+        <rect x="155" y="45" width="150" height="30" rx="5" fill="#1e3a5f" stroke="#60a5fa"/>
+        <text x="230" y="64" fill="#fff" font-size="10" text-anchor="middle">Nhánh Contrast: CLAHE (clip=6.0)</text>
+        <rect x="155" y="84" width="150" height="32" rx="5" fill="#14332a" stroke="#22c55e"/>
+        <text x="230" y="104" fill="#fff" font-size="10" text-anchor="middle">Detail: σ=[0.7,1.5,3] g=[12,6,0.5]</text>
+        <rect x="330" y="48" width="140" height="62" rx="6" fill="#3b1d36" stroke="#f472b6"/>
+        <text x="400" y="72" fill="#fff" font-size="10.5" text-anchor="middle" font-weight="bold">Parallel Fusion</text>
+        <text x="400" y="88" fill="#fbcfe8" font-size="9.5" text-anchor="middle">ΔC + ΔD·w_exp</text>
+        <text x="400" y="102" fill="#fbcfe8" font-size="9.5" text-anchor="middle">soft_limit → L^0.95</text>
+        <rect x="492" y="48" width="126" height="62" rx="6" fill="#2b2112" stroke="#f59e0b"/>
+        <text x="555" y="74" fill="#fff" font-size="10.5" text-anchor="middle" font-weight="bold">gamut_safe</text>
+        <text x="555" y="92" fill="#fde68a" font-size="9.5" text-anchor="middle">lab2rgb → uint8</text>
+
+        <rect x="10" y="142" width="620" height="114" rx="8" fill="#0f172a" stroke="#f472b6" stroke-width="1.2"/>
+        <text x="22" y="160" fill="#f9a8d4" font-size="11" font-weight="bold">V6 Learnable / Capacity Fusion CNN (26,642 tham số — nhỏ hơn V4 60 lần)</text>
+        <rect x="22" y="174" width="135" height="66" rx="6" fill="#1e293b" stroke="#38bdf8"/>
+        <text x="89" y="198" fill="#fff" font-size="10.5" text-anchor="middle" font-weight="bold">12-ch Features</text>
+        <text x="89" y="214" fill="#94a3b8" font-size="9" text-anchor="middle">low, v4, y, base, hf</text>
+        <text x="89" y="228" fill="#94a3b8" font-size="9" text-anchor="middle">proposal, reliability</text>
+        <rect x="180" y="174" width="150" height="66" rx="6" fill="#1e3a5f" stroke="#60a5fa"/>
+        <text x="255" y="198" fill="#fff" font-size="10.5" text-anchor="middle" font-weight="bold">4× Conv3x3 + SiLU</text>
+        <text x="255" y="215" fill="#bae6fd" font-size="9.5" text-anchor="middle">12→32→32→32→16</text>
+        <text x="255" y="230" fill="#7dd3fc" font-size="9.5" text-anchor="middle">Head Conv1x1 (16→2)</text>
+        <rect x="352" y="174" width="142" height="66" rx="6" fill="#3b1d36" stroke="#f472b6"/>
+        <text x="423" y="196" fill="#fff" font-size="10" text-anchor="middle" font-weight="bold">Gate &amp; Tone Bound</text>
+        <text x="423" y="213" fill="#fbcfe8" font-size="9.5" text-anchor="middle">g·rel·prop + B·tanh·4y(1-y)</text>
+        <text x="423" y="229" fill="#fde68a" font-size="9.5" text-anchor="middle">B=0.04 (B/C/D) | 0.08 (E)</text>
+        <rect x="512" y="174" width="106" height="66" rx="6" fill="#2b2112" stroke="#f59e0b"/>
+        <text x="565" y="198" fill="#fff" font-size="10.5" text-anchor="middle" font-weight="bold">Gamut Clamp</text>
+        <text x="565" y="215" fill="#fde68a" font-size="9.5" text-anchor="middle">v4 + corr</text>
+        <text x="565" y="230" fill="#fde68a" font-size="9.5" text-anchor="middle">→ uint8 RGB</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 3: PARAMETER & MATH LAB ===================== -->
+<section id="tab-lab" class="panel">
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. Máy tính Z-Reference trực tiếp (Ma trận tham chiếu cố định 5×4)</h2>
+      <div class="chip-row">
+        <button class="chip" onclick="setZPreset(0.550949,0.285799,7.629570,0.169039)">M05 SAME_D (3.9212)</button>
+        <button class="chip" onclick="setZPreset(0.549853,0.273595,7.693725,0.141571)">M04 SAME_F (3.6853)</button>
+        <button class="chip" onclick="setZPreset(0.550856,0.274464,7.682852,0.139240)">M02 D04 (3.6693)</button>
+        <button class="chip" onclick="setZPreset(0.539157,0.208357,7.440760,0.035857)">M01 V4 (2.2641)</button>
+        <button class="chip" onclick="setZPreset(0.516074,0.199100,7.385461,0.036047)">M09 E/250 (2.0487)</button>
+      </div>
+      <div class="slider-row"><span><b>MLI</b> [0–1]</span><input type="range" id="sMLI" min="0" max="1" step="0.001" value="0.551" oninput="calcZ()" /><span id="vMLI" class="num"></span></div>
+      <div class="slider-row"><span><b>CI</b> [0–0.5]</span><input type="range" id="sCI" min="0" max="0.5" step="0.001" value="0.286" oninput="calcZ()" /><span id="vCI" class="num"></span></div>
+      <div class="slider-row"><span><b>Entropy</b> [0–8]</span><input type="range" id="sE" min="0" max="8" step="0.01" value="7.63" oninput="calcZ()" /><span id="vE" class="num"></span></div>
+      <div class="slider-row"><span><b>AG</b> [0–0.3]</span><input type="range" id="sAG" min="0" max="0.3" step="0.001" value="0.169" oninput="calcZ()" /><span id="vAG" class="num"></span></div>
+      <div id="zResultBox" class="formula-box"></div>
+      <div class="note-box">
+        <b>Lưu ý quan trọng:</b> μ = [0.25346, 0.14870, 6.67920, 0.05878], σ (ddof=0) = [0.046519, 0.045692, 0.331280, 0.032478] là <b>hằng số cố định</b> từ 5 mốc tham chiếu, không bao giờ tính lại theo ảnh người dùng hay tập test.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Ví dụ Cửa sổ Ảnh 3×3 &amp; 5×5 — Tính từng bước kèm Công thức</h2>
+      <p class="muted">Chọn kích thước cửa sổ (<b>3×3</b> hoặc <b>5×5</b>), sửa trực tiếp giá trị mức sáng <code>L ∈ [0, 1]</code> (ô vàng là tâm cửa sổ) và chọn phép toán để xem <b>công thức + khai triển từng số hạng</b> ngay lúc bảo vệ.</p>
+      <div class="chip-row" style="margin-top:8px; align-items:center">
+        <button class="chip active" id="btnWin3" onclick="setWinSize(3)">Cửa sổ 3×3</button>
+        <button class="chip" id="btnWin5" onclick="setWinSize(5)">Cửa sổ 5×5</button>
+        <select id="winOp" onchange="calcWindow()">
+          <option value="gauss">1. Gaussian Blur + High-Pass Detail (SAME)</option>
+          <option value="localmean">2. Local Mean 5×5 / 3×3 (V6 Learnable Fusion)</option>
+          <option value="sobel">3. Đạo hàm Sobel Gx, Gy &amp; |G| (Cấu trúc S)</option>
+          <option value="ag">4. Average Gradient — AG (competition_metrics.py)</option>
+          <option value="stats">5. MLI, CI (ddof=0) &amp; Shannon Entropy</option>
+        </select>
+      </div>
+      <div class="chip-row">
+        <button class="chip" onclick="loadWinPreset('edge')">Mẫu: Biên đứng</button>
+        <button class="chip" onclick="loadWinPreset('dark')">Mẫu: Vùng tối phẳng</button>
+        <button class="chip" onclick="loadWinPreset('spike')">Mẫu: Điểm nhiễu tâm</button>
+        <button class="chip" onclick="loadWinPreset('noise')">Mẫu: Nhiễu bàn cờ</button>
+      </div>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start">
+        <div>
+          <div class="muted" style="font-size:11px">Ma trận độ sáng L (ô viền vàng = tâm):</div>
+          <div class="win-grid" id="winGrid"></div>
+        </div>
+        <div id="winSteps" class="formula-box" style="flex:1; min-width:260px; max-height:310px; overflow-y:auto; line-height:1.6"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>3. Bảng Siêu tham số Đóng băng SAME V2.1 D04 (<span style="color:var(--green)">D04_config.json</span>)</h2>
+      <table>
+        <thead><tr><th>Tham số</th><th class="num">Giá trị khóa</th><th>Vai trò &amp; Tác động</th></tr></thead>
+        <tbody>
+          <tr><td><code>clip_limit</code></td><td class="num"><b>6.0</b></td><td>Ngưỡng cắt histogram CLAHE — tăng mạnh tương phản cục bộ (CI &amp; Entropy)</td></tr>
+          <tr><td><code>alpha</code></td><td class="num"><b>1.0</b></td><td>Trọng số pha trộn nhánh CLAHE thích ứng</td></tr>
+          <tr><td><code>contrast_min_weight</code></td><td class="num"><b>0.3</b></td><td>Sàn trọng số tương phản tối thiểu ở vùng phẳng</td></tr>
+          <tr><td><code>gains</code></td><td class="num"><b>[12.0, 6.0, 0.5]</b></td><td>Hệ số khuếch đại chi tiết 3 tần số Fine / Medium / Coarse → đẩy AG mạnh</td></tr>
+          <tr><td><code>sigmas</code></td><td class="num"><b>[0.7, 1.5, 3.0]</b></td><td>Bán kính bộ lọc Gaussian tách 3 dải tần không gian</td></tr>
+          <tr><td><code>detail_mix</code></td><td class="num"><b>0.25</b></td><td>Nguồn chi tiết = 0.75·L + 0.25·L_clahe (tránh khuếch đại quá đà nhiễu CLAHE)</td></tr>
+          <tr><td><code>fusion_mode</code></td><td class="num"><b>parallel</b></td><td>Cộng song song ΔC + ΔD vào L gốc rồi mới qua <code>soft_luminance_limit</code></td></tr>
+          <tr><td><code>gamma</code></td><td class="num"><b>0.95</b></td><td>Tinh chỉnh sáng nhẹ cuối cùng L^0.95</td></tr>
+          <tr><td><code>structure_gamma / noise / min_gain</code></td><td class="num"><b>0.8 / 1.0 / 0.1</b></td><td>Cổng kiểm soát cấu trúc &amp; kìm hãm nhiễu vùng tối phẳng</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>4. Minh họa hàm bảo vệ vùng tối/sáng <code>t = B · tanh(z) · 4y(1 − y)</code> trong Fusion</h2>
+      <p class="muted">Đường cong <b>4y(1 − y)</b> đạt cực đại = 1 tại độ sáng trung bình <code>y = 0.5</code> và triệt tiêu về 0 tại vùng tối hoàn toàn (<code>y = 0</code>) và cháy sáng (<code>y = 1</code>), kết hợp <code>tone_bound</code> B = 0.04 (D/500) hoặc B = 0.08 (E/250).</p>
+      <div class="slider-row" style="margin-top:8px">
+        <span><b>tone_bound B</b></span>
+        <input type="range" id="sBound" min="0.02" max="0.12" step="0.01" value="0.08" oninput="drawToneCurve()" />
+        <span id="vBound" class="num">0.08</span>
+      </div>
+      <canvas id="toneCanvas" width="540" height="210"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 4: BENCHMARK & PARETO ===================== -->
+<section id="tab-bench" class="panel">
+  <div class="card">
+    <h2>Bảng Final Benchmark 10 Pipeline Đóng băng — LOL-v2 Real Test (100 ảnh, 1.000 lượt) &amp; Validation (69 ảnh)</h2>
+    <div class="chip-row">
+      <button class="chip active" onclick="filterBench('all', this)">Tất cả 10 phương pháp</button>
+      <button class="chip" onclick="filterBench('presets', this)">3 Presets (M05, M04, M09)</button>
+      <button class="chip" onclick="filterBench('zhigh', this)">Nhóm thiên Z (có D04)</button>
+      <button class="chip" onclick="filterBench('rest', this)">Nhóm Restoration (không D04)</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Phương pháp</th><th>Nhóm</th>
+            <th class="num">Test Z-Ref</th><th class="num">Test PSNR</th><th class="num">Test SSIM</th>
+            <th class="num">MLI</th><th class="num">CI</th><th class="num">Entropy</th><th class="num">AG</th>
+            <th class="num">Val Z (69)</th>
+          </tr>
+        </thead>
+        <tbody id="benchBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Biểu đồ Tương tác Biên Pareto (Rê chuột lên điểm để xem chi tiết)</h2>
+      <div class="chip-row">
+        <button class="chip active" id="btnParetoPSNR" onclick="setParetoMode('PSNR')">Z-Reference vs PSNR</button>
+        <button class="chip" id="btnParetoSSIM" onclick="setParetoMode('SSIM')">Z-Reference vs SSIM</button>
+      </div>
+      <canvas id="paretoCanvas" width="600" height="340"></canvas>
+      <div id="paretoHover" class="muted" style="margin-top:8px">Rê chuột vào từng điểm M01–M10 để xem chỉ số chính xác.</div>
+    </div>
+
+    <div class="card">
+      <h2>Kiểm định Thống kê Paired Bootstrap (M05 SAME_D vs M02 D04, n = 100)</h2>
+      <div class="grid-2" style="margin-top:8px">
+        <div class="kpi"><div class="k-lbl">Tỷ lệ thắng trên Z-Ref</div><div class="k-val" style="color:var(--green)">100 / 100</div><div class="k-sub">M05 vượt M02 trên mọi ảnh test</div></div>
+        <div class="kpi"><div class="k-lbl">Mean Paired ΔZ</div><div class="k-val" style="color:var(--cyan)">+0.251881</div><div class="k-sub">Canonical 95% CI: <b>[0.240312, 0.264415]</b></div></div>
+        <div class="kpi"><div class="k-lbl">Đánh đổi ΔPSNR</div><div class="k-val" style="color:var(--amber)">−0.5024 dB</div><div class="k-sub">95% CI: [−0.5431, −0.4618]</div></div>
+        <div class="kpi"><div class="k-lbl">Đánh đổi ΔSSIM</div><div class="k-val" style="color:var(--pink)">−0.06525</div><div class="k-sub">95% CI: [−0.0688, −0.0617]</div></div>
+      </div>
+      <div class="note-box" style="margin-top:12px">
+        <b>Lưu ý học thuật minh bạch:</b>
+        <ul style="margin-left:18px; margin-top:4px">
+          <li><b>M05</b> được chọn theo <code>val_Z = 3.37212</code> cao nhất trên tập validation (69 ảnh) trước khi chấm test.</li>
+          <li><b>M04 SAME_F</b> thống trị Pareto trước M02 D04 trên cả Z (`3.6853 &gt; 3.6693`) và PSNR (`12.601 &gt; 12.559`).</li>
+          <li>Tập test 100 ảnh từng được quan sát trong nghiên cứu V4 trước đó → không gọi là blind holdout tuyệt đối.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 5: CASE STUDY 00690 ===================== -->
+<section id="tab-00690" class="panel">
+  <div class="card">
+    <h2>Ví dụ Thực tế LOL-v2 Real Test ID <code>00690</code> — Cùng 1 ảnh, khác mục tiêu tối ưu</h2>
+    <p class="muted">Số liệu trích trực tiếp từ <code>docs/report_assets/tables/case_00690_metrics.csv</code> (đã dùng trong mục 10.4 của báo cáo Nhóm 3).</p>
+    <div style="margin:14px 0"><canvas id="case00690Canvas" width="1100" height="290"></canvas></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Phương pháp</th><th class="num">Z-Ref</th><th class="num">PSNR (dB)</th><th class="num">SSIM</th><th class="num">MLI</th><th class="num">CI</th><th class="num">Entropy</th><th class="num">AG</th><th class="num">MAE</th></tr>
+        </thead>
+        <tbody id="case00690Body"></tbody>
+      </table>
+    </div>
+    <div class="ok-box" style="margin-top:12px">
+      <b>Thông điệp thuyết trình từ ảnh 00690:</b>
+      Trên cùng ảnh <code>00690</code>, <b>M05 SAME_D</b> đẩy AG lên <b>0.1841</b> (gấp 5.7× M01 V4) giúp Z-Ref đạt <b>4.4928</b> nhưng PSNR giảm còn <b>12.24 dB</b>, SSIM còn <b>0.3028</b>. Trong khi đó <b>M09 E/250</b> giữ ảnh cực kỳ trung thực với <b>PSNR = 15.83 dB</b> (+1.27 dB so với V4) và <b>SSIM = 0.7981</b>!
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 6: REPRODUCIBILITY & SOFTWARE ===================== -->
+<section id="tab-repro" class="panel">
+  <div class="grid-4">
+    <div class="kpi"><div class="k-lbl">Level 1 Repro (100×10)</div><div class="k-val" style="color:var(--green)">1,000 / 1,000</div><div class="k-sub">0 FAIL • max |ΔZ| = 0.000426 (≤0.002)</div></div>
+    <div class="kpi"><div class="k-lbl">Level 2 Fresh V4 (100 ảnh)</div><div class="k-val" style="color:var(--cyan)">100 / 100</div><div class="k-sub">max pixel diff = 1/255 • max |ΔZ| = 0.000021</div></div>
+    <div class="kpi"><div class="k-lbl">Pytest tự động (main)</div><div class="k-val" style="color:var(--green)">50 / 50 PASS</div><div class="k-sub">Bao gồm test GPU GTX 1650 CUDA!</div></div>
+    <div class="kpi"><div class="k-lbl">Tài sản đóng băng SHA256</div><div class="k-val" style="color:var(--amber)">15 / 15 OK</div><div class="k-sub">5 checkpoints + 10 configs/sources</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:16px">
+    <div class="card">
+      <h2>Kiến trúc Phần mềm Desktop RetinexSAME (PySide6 — 7 Workspaces)</h2>
+      <table>
+        <thead><tr><th>WS</th><th>Không gian làm việc</th><th>Chức năng chính phục vụ bảo vệ</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>Tăng cường ảnh (V6)</b></td><td>3 Preset (M05/M04/M09) + Advanced M01–M10, 4 khung zoom đồng bộ, Before/After slider, soi pixel, xuất PNG/CSV/JSON</td></tr>
+          <tr><td>2</td><td><b>Phân tích thuật toán</b></td><td>Trực quan bản đồ trung gian thật (Illumination Map, Structure, CLAHE, Detail Fusion, Soft Limiting)</td></tr>
+          <tr><td>3</td><td><b>Khám phá kiến trúc</b></td><td>Sơ đồ Retinexformer + chạy <b>PyTorch Forward Hooks</b> đo Tensor Shape thật</td></tr>
+          <tr><td>4</td><td><b>Phòng thí nghiệm toán</b></td><td>18 bài minh họa số tương tác trực tiếp trên ma trận nhỏ</td></tr>
+          <tr><td>5</td><td><b>Đánh giá định lượng</b></td><td><code>competition_metrics.py</code> + Z-Ref cố định; không có GT → hiển thị <b>N/A</b></td></tr>
+          <tr><td>6</td><td><b>Research Benchmark</b></td><td>Đọc động toàn bộ CSV &amp; figures Kaggle đã lưu, tách riêng Val (69) &amp; Test (100)</td></tr>
+          <tr><td>7</td><td><b>So sánh V6 &amp; Hàng loạt</b></td><td>So sánh nhiều phương pháp (<b>V4 chạy 1 lần &amp; tái sử dụng</b>) + Batch folder processing</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Kịch bản Demo 3–5 Phút trên Máy thật (GPU GTX 1650 CUDA)</h2>
+      <ol style="margin-left:18px; font-size:13px; display:flex; flex-direction:column; gap:8px">
+        <li><b>Khởi chạy (0:00–0:30):</b> Mở <code>run_windows.bat</code> → chỉ góc dưới trái báo <code>Thiết bị: CUDA</code>, <code>V4_best_z.pth: Sẵn sàng</code>, <code>V6 (M01–M10): Sẵn sàng</code>.</li>
+        <li><b>Chạy 3 Preset (0:30–1:45):</b> Mở ảnh tối (kèm GT tùy chọn) → bấm lần lượt <b>Competition (M05)</b>, <b>Balanced (M04)</b>, <b>Restoration (M09)</b> → kéo thanh trượt Before/After &amp; zoom 1:1.</li>
+        <li><b>Compare tái sử dụng V4 (1:45–3:00):</b> Sang <b>WS7</b> → chọn 3 Presets hoặc tất cả 10 phương pháp → chạy 1 lượt duy nhất V4 → chỉ bảng metric, biểu đồ cột &amp; 3 khung zoom đồng bộ.</li>
+        <li><b>Minh bạch Toán &amp; Benchmark (3:00–4:30):</b> Sang <b>WS5</b> (chứng minh không GT thì PSNR/SSIM = <code>N/A</code>) và <b>WS6</b> (nhấn mạnh nhãn <code>[KAGGLE BENCHMARK ĐÃ LƯU]</code>, biên Pareto &amp; Bootstrap 100/100).</li>
+      </ol>
+      <div class="formula-box" style="margin-top:12px">cd C:\Users\Admin\.gemini\antigravity\scratch\RetinexSAME
+$env:PYTHONPATH="."; .\.venv\Scripts\python.exe -m app.main --demo</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 7: Q&A SEARCH ===================== -->
+<section id="tab-qa" class="panel">
+  <div class="card">
+    <h2>Tra cứu Nhanh Câu hỏi Phản biện Trọng tâm (Hỏi đáp Hội đồng)</h2>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px">
+      <input type="text" id="qaSearch" placeholder="Gõ từ khóa: PSNR, GT, Zero-DCE, AG, SAME D, 3.921, leakage, CUDA..." style="flex:1; min-width:260px" oninput="renderQA()" />
+      <select id="qaCat" onchange="renderQA()">
+        <option value="all">Tất cả chủ đề</option>
+        <option value="Metric">Metric &amp; Trade-off</option>
+        <option value="Model">Kiến trúc &amp; Tham số</option>
+        <option value="Protocol">Dữ liệu &amp; Tái lập</option>
+        <option value="Software">Phần mềm &amp; Demo</option>
+      </select>
+    </div>
+    <div id="qaList"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ==================== DATA ====================
+const REF_MU = [0.25346, 0.14870, 6.67920, 0.05878];
+const REF_SD = [0.04651935511160919, 0.0456920562023641, 0.33128016541893963, 0.032477770859466325];
+
+const TIMELINE = [
+  { id: "V0–V3", title: "V0–V3: Backbone Retinexformer Baseline", hyp: "Retinexformer 1-stage ORF + 2-level IGT (1.6M params) khử nhiễu và phục hồi sáng tốt trên LOL-v2 Real.", method: "Huấn luyện từ đầu (V1), fine-tune/resume (V2), đối chứng phục hồi (V3_Real_best.pth).", res: "Đạt phục hồi mịn, PSNR/SSIM cao, nhưng tương phản cục bộ (CI) và độ sắc nét (AG) thấp → Z-Reference chưa cao.", next: "Chuyển sang V4 metric-aware loss." },
+  { id: "V4", title: "V4: Metric-Aware Fine-Tuning (V4_best_z.pth)", hyp: "Bổ sung loss khả vi theo MLI, CI, AG, Entropy, noise, color vào V3 giúp nâng Z trong khi giữ ngưỡng PSNR/SSIM.", method: "lr=2e-5→2e-6, 5000 iters, patch 128, weights {pix:1, ssim:0.1, mli:1, ci:2, ag:3, ent:0.05, noise:2, color:0.2}.", res: "Test M01: Z=2.2641, PSNR=16.63 dB, SSIM=0.7817, AG=0.0359. Đóng băng làm backbone chuẩn.", next: "AG vẫn thấp → nghiên cứu hậu xử lý AMM & SAME." },
+  { id: "SAME", title: "AMM → CLAHE/USM → SAME V2.1 D04 (M02)", hyp: "Tách riêng nhánh Contrast (CLAHE thích ứng) và nhánh Detail đa tỷ lệ có cổng cấu trúc/nhiễu sẽ nâng mạnh Z.", method: "SAME V2.1 D04 đóng băng (clip=6.0, gains=[12,6,0.5], detail_mix=0.25, parallel, gamma=0.95).", res: "Test M02: Z nhảy từ 2.264 → 3.6693 (+1.405), AG=0.1392; đánh đổi PSNR còn 12.56 dB, SSIM 0.4104.", next: "Kiểm tra V5, Zero-DCE & Oracle GT để hiểu giới hạn tối ưu Z." },
+  { id: "V5/DCE", title: "V5 Frequency Loss, Zero-DCE & GT Oracle", hyp: "Kiểm tra xem tối ưu Z cực đoan (như Zero-DCE + CLAHE) có phản ánh chất lượng ảnh thật không.", method: "Thử nghiệm loss tần số V5, đường cong Zero-DCE và chấm Z-Reference ngay trên ảnh Ground Truth.", res: "Chính GT có Z thấp hơn ảnh qua SAME; đẩy AG/CI cực đoan tăng Z nhưng gây nhiễu và giảm mạnh PSNR/SSIM.", next: "Thiết kế V6 Analytical & V6 Learnable Fusion có kiểm soát." },
+  { id: "V6-Ana", title: "V6 Analytical (M03 Tone, M04 SAME_F, M05 SAME_D)", hyp: "Bơm phần dư chi tiết/tông có chặn biên (bounded) trước D04 giúp mở rộng biên Pareto không cần train lại.", method: "M04 SAME_F (chi tiết dẫn hướng từ Low có trọng số tin cậy → D04); M05 SAME_D (song song detail+tone → D04).", res: "M05 đạt val_Z cao nhất (3.372) → Test Z=3.9212 (thắng D04 100/100 ảnh). M04 thống trị Pareto trước D04.", next: "So sánh với nhánh học được V6 Learnable Fusion." },
+  { id: "V6-Fus", title: "V6 Learnable & Capacity Fusion (M06–M10)", hyp: "Mạng CNN siêu nhẹ (26,642 params) học cổng chi tiết & chỉnh tông gamut-safe cạnh V4 đóng băng.", method: "12-ch features → 4×Conv3x3 SiLU → gate + B·tanh·4y(1-y) (B=0.04 ở B/C/D, B=0.08 ở E/250).", res: "M09 E/250 đạt phục hồi tốt nhất toàn dự án: PSNR=18.06 dB (+1.43 dB vs V4), SSIM=0.7974!", next: "Khóa 10 pipeline M01–M10, triển khai phần mềm RetinexSAME V6." }
+];
+
+const BENCH = [
+  { id:"M05", name:"SAME_D", grp:"zhigh", preset:"comp", Z:3.921185, PSNR:12.056314, SSIM:0.345156, MLI:0.550949, CI:0.285799, E:7.629570, AG:0.169039, valZ:3.37212 },
+  { id:"M04", name:"SAME_F", grp:"zhigh", preset:"bal",  Z:3.685309, PSNR:12.601401, SSIM:0.395501, MLI:0.549853, CI:0.273595, E:7.693725, AG:0.141571, valZ:3.20234 },
+  { id:"M02", name:"D04",    grp:"zhigh", preset:"",     Z:3.669304, PSNR:12.558703, SSIM:0.410407, MLI:0.550856, CI:0.274464, E:7.682852, AG:0.139240, valZ:3.18963 },
+  { id:"M07", name:"C/500+D04", grp:"zhigh", preset:"",  Z:3.637086, PSNR:12.735616, SSIM:0.408386, MLI:0.544698, CI:0.271918, E:7.680794, AG:0.141376, valZ:3.15170 },
+  { id:"M08", name:"D/500+D04", grp:"zhigh", preset:"",  Z:3.635184, PSNR:12.746804, SSIM:0.408861, MLI:0.545123, CI:0.270772, E:7.679365, AG:0.141790, valZ:3.15138 },
+  { id:"M10", name:"E/250+D04", grp:"zhigh", preset:"",  Z:3.598980, PSNR:12.942671, SSIM:0.406112, MLI:0.537132, CI:0.269761, E:7.680223, AG:0.143307, valZ:3.09979 },
+  { id:"M03", name:"Tone_pilot", grp:"rest", preset:"",  Z:2.275641, PSNR:16.555748, SSIM:0.781265, MLI:0.542024, CI:0.207794, E:7.439665, AG:0.035861, valZ:2.35313 },
+  { id:"M01", name:"V4",         grp:"rest", preset:"",  Z:2.264101, PSNR:16.631511, SSIM:0.781735, MLI:0.539157, CI:0.208357, E:7.440760, AG:0.035857, valZ:2.34081 },
+  { id:"M06", name:"B/500",      grp:"rest", preset:"",  Z:2.097659, PSNR:17.608755, SSIM:0.793297, MLI:0.525122, CI:0.200164, E:7.382847, AG:0.035579, valZ:2.20606 },
+  { id:"M09", name:"E/250",      grp:"rest", preset:"rest", Z:2.048726, PSNR:18.060536, SSIM:0.797415, MLI:0.516074, CI:0.199100, E:7.385461, AG:0.036047, valZ:2.14452 }
+];
+
+const CASE690 = [
+  { id:"M05", m:"SAME_D", Z:4.4928, PSNR:12.2392, SSIM:0.3028, MLI:0.6186, CI:0.2853, E:7.7552, AG:0.1841, MAE:0.2055 },
+  { id:"M02", m:"D04",    Z:4.1062, PSNR:12.9268, SSIM:0.3684, MLI:0.6210, CI:0.2682, E:7.7773, AG:0.1422, MAE:0.1914 },
+  { id:"M04", m:"SAME_F", Z:4.0885, PSNR:13.0397, SSIM:0.3437, MLI:0.6198, CI:0.2656, E:7.7775, AG:0.1425, MAE:0.1886 },
+  { id:"M07", m:"C/500+D04", Z:4.0694, PSNR:13.1235, SSIM:0.3600, MLI:0.6142, CI:0.2648, E:7.7820, AG:0.1441, MAE:0.1855 },
+  { id:"M08", m:"D/500+D04", Z:4.0669, PSNR:13.1276, SSIM:0.3607, MLI:0.6150, CI:0.2634, E:7.7798, AG:0.1444, MAE:0.1855 },
+  { id:"M10", m:"E/250+D04", Z:4.0253, PSNR:13.3726, SSIM:0.3519, MLI:0.6048, CI:0.2633, E:7.7896, AG:0.1453, MAE:0.1783 },
+  { id:"M03", m:"Tone_pilot", Z:2.8895, PSNR:14.6210, SSIM:0.7885, MLI:0.6542, CI:0.2064, E:7.5038, AG:0.0319, MAE:0.1702 },
+  { id:"M01", m:"V4",         Z:2.8871, PSNR:14.5543, SSIM:0.7872, MLI:0.6564, CI:0.2048, E:7.4968, AG:0.0319, MAE:0.1723 },
+  { id:"M06", m:"B/500",      Z:2.7450, PSNR:15.2477, SSIM:0.7949, MLI:0.6456, CI:0.1958, E:7.4520, AG:0.0318, MAE:0.1605 },
+  { id:"M09", m:"E/250",      Z:2.7270, PSNR:15.8277, SSIM:0.7981, MLI:0.6334, CI:0.1977, E:7.4932, AG:0.0326, MAE:0.1482 }
+];
+
+const QA_DATA = [
+  { cat:"Metric", q:"1. Vì sao Z-Reference tăng cao nhưng PSNR và SSIM lại giảm mạnh?", a:"Z-Reference thưởng cho độ sáng (MLI), tương phản (CI), phân bố rộng (Entropy) và biên mạnh (AG) không có cận trên. Khi SAME D đẩy CI lên 0.2858 và AG lên 0.1690 (mạnh hơn ảnh GT tự nhiên), sai lệch từng pixel so với GT tăng nên PSNR giảm từ 16.63 → 12.06 dB và SSIM giảm từ 0.7817 → 0.3452." },
+  { cat:"Metric", q:"2. Vì sao chính ảnh Ground Truth (GT) lại có Z-Reference thấp hơn ảnh qua SAME?", a:"Ảnh GT chụp ánh sáng tự nhiên có độ tương phản và gradient ở mức vừa phải, không bị kéo dãn CLAHE hay khuếch đại đa tỷ lệ gains=[12,6,0.5]. Vì Z không phạt quá-tăng-cường, ảnh qua SAME vượt điểm Z của chính GT." },
+  { cat:"Metric", q:"3. Average Gradient (AG) cao có phải luôn là chi tiết thật không?", a:"KHÔNG. AG = mean(sqrt(dx² + dy²)) đo độ dốc cục bộ nên nhiễu hạt (sensor noise), viền giả (halo) hay răng cưa đều làm AG tăng vọt. Vì vậy SAME phải dùng cổng cấu trúc S và ước lượng nhiễu σ_n để kìm hãm vùng phẳng." },
+  { cat:"Metric", q:"4. Con số Z-Reference 3.921185 của M05 được tính chính xác như thế nào?", a:"Từ trung bình 100 ảnh test của M05: MLI=0.550949, CI=0.285799, E=7.629570, AG=0.169039. Chuẩn hóa theo μ=[0.25346, 0.14870, 6.67920, 0.05878] và σ=[0.046519, 0.045692, 0.331280, 0.032478] (ddof=0) được 4 z-score [6.3950, 3.0005, 2.8688, 3.3949], trung bình cộng = 3.921185." },
+  { cat:"Metric", q:"5. Z-Reference có phải điểm leaderboard chính thức của cuộc thi không?", a:"Z-Reference trong nghiên cứu cố định 5 mốc tham chiếu để so sánh nhất quán qua các phiên; điểm thi chính thức phụ thuộc tập các thuật toán nộp bài thực tế nên báo cáo tách bạch rõ hai khái niệm này." },
+  { cat:"Metric", q:"6. Vì sao Zero-DCE + CLAHE có thể đạt Z rất cao nhưng không được chọn làm giải pháp toàn diện?", a:"Zero-DCE kéo sáng phi tuyến mạnh kết hợp CLAHE phóng đại tương phản/nhiễu làm Z tăng vọt nhưng gây nhiễu hạt nặng và giảm sâu độ trung thực (PSNR/SSIM). Nghiên cứu chỉ ra đây là giới hạn của việc tối ưu đơn mục tiêu theo Z." },
+  { cat:"Model", q:"7. Vì sao V5 và V6 Learnable Fusion không được chọn cho Competition Mode?", a:"V6 Learnable/Capacity Fusion (như M09 E/250) tối ưu rất tốt cho phục hồi trung thực (PSNR=18.06 dB, SSIM=0.7974 — cao nhất 10 phương pháp), nhưng bị giới hạn tone_bound (0.04–0.08) và phạt nhiễu vùng phẳng nên Z chỉ đạt 2.05–2.10 (hoặc 3.60–3.64 khi ghép D04), thấp hơn M05 (3.9212)." },
+  { cat:"Model", q:"8. Vì sao M05 (SAME D) được chọn cho Competition Mode?", a:"M05 đạt val_Z cao nhất (3.37212) trên tập validation 69 ảnh TRƯỚC KHI chấm test. Trên test 100 ảnh, M05 thắng M02 D04 trên 100/100 ảnh với ΔZ = +0.251881 (canonical 95% CI [0.240312, 0.264415])." },
+  { cat:"Model", q:"9. Những phần nào kế thừa và những phần nào do Nhóm 3 tự phát triển?", a:"Kế thừa (MIT License): kiến trúc Retinexformer (Cai et al., ICCV 2023). Nhóm 3 phát triển: loss V4 metric-aware, AMM & SAME V2.1 D04, V6 Analytical (M03–M05), V6 Learnable & Capacity Fusion CNN (26,642 params), hệ thống benchmark tái lập và toàn bộ phần mềm desktop RetinexSAME 7 workspace." },
+  { cat:"Model", q:"10. Tại sao IG-MSA của Retinexformer nhanh hơn Self-Attention chuẩn của ViT?", a:"IG-MSA tính attention theo chiều kênh (C×C) thay vì chiều không gian (HW×HW), nên độ phức tạp tuyến tính O(HW·C²/h) thay vì bậc hai O((HW)²), chạy mượt trên ảnh 400×600 và GPU 4 GB VRAM." },
+  { cat:"Model", q:"11. Vì sao cần Reflect Padding đến bội số của 4 trước khi đưa vào Retinexformer?", a:"Denoiser U-Net có 2 tầng FeaDownSample stride 2 (tổng giảm mẫu 2² = 4). Reflect padding tránh tạo viền đen giả như zero-padding, sau khi suy luận sẽ crop đúng về kích thước gốc (H, W)." },
+  { cat:"Model", q:"12. Khác biệt giữa M04 SAME_F và M05 SAME_D?", a:"M04 SAME_F chỉ bơm chi tiết dẫn hướng từ ảnh Low có trọng số tin cậy trước D04 (thống trị Pareto trước D04 trên cả Z & PSNR). M05 SAME_D kết hợp song song cả detail (v4_hf) và tone (local_high) trước D04 nên đẩy Z cao nhất." },
+  { cat:"Protocol", q:"13. Tại sao phải đánh giá đủ 100 ảnh test thay vì chọn vài ảnh đẹp?", a:"Chọn vài ảnh đẹp (cherry-picking) gây thiên lệch. Đánh giá đủ 100 ảnh (1.000 lượt cho 10 phương pháp) kèm paired bootstrap mới chứng minh tính ổn định thống kê toàn cục." },
+  { cat:"Protocol", q:"14. Tại sao tập test 100 ảnh không được gọi là hoàn toàn unseen?", a:"Vì trong giai đoạn nghiên cứu V4 trước đó, tập 100 ảnh test này đã từng được quan sát khi phân tích lỗi backbone V4. Báo cáo minh bạch ghi nhận điều này để đảm bảo trung thực khoa học." },
+  { cat:"Protocol", q:"15. Kết quả kiểm chứng tái lập 100 ảnh LOL-v2 trên máy local ra sao?", a:"Level 1 (100×10 từ V4 cache): 1,000/1,000 PASS (max |ΔZ|=0.000426 ≤ 0.002, 687/1,000 bit-exact). Level 2 (100 ảnh fresh V4 CPU vs Kaggle CUDA cache): 100/100 PASS (max pixel diff = 1/255 do làm tròn FP32 CPU vs CUDA, max |ΔZ|=0.000021)." },
+  { cat:"Protocol", q:"16. Tại sao dùng skimage.color.rgb2lab mà không dùng OpenCV Lab?", a:"skimage tính trực tiếp trên float64 [0,1] và khớp tuyệt đối với competition_metrics.py của Kaggle; OpenCV lượng tử hóa 8-bit nội bộ gây sai lệch số học." },
+  { cat:"Software", q:"17. Phần mềm xử lý thế nào khi người dùng không cung cấp Ground Truth?", a:"Chỉ tính 5 chỉ số không tham chiếu (MLI, CI, Entropy, AG, Z-Reference); các chỉ số PSNR, SSIM, MAE, MSE hiển thị rõ 'N/A' — không bao giờ gán 0 hay giả lập." },
+  { cat:"Software", q:"18. Chế độ Compare Methods tiết kiệm thời gian bằng cách nào?", a:"Retinexformer V4 chỉ chạy 1 lần duy nhất rồi tái sử dụng đầu ra V4 cho cả 10 pipeline, giảm ~90% thời gian backbone." }
+];
+
+// ==================== NAV ====================
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'tab-bench') drawPareto();
+  if (id === 'tab-00690') drawCase690();
+  if (id === 'tab-lab') drawToneCurve();
+}
+
+// ==================== TAB 1: TIMELINE ====================
+function initTimeline() {
+  const wrap = document.getElementById('timelineBtns');
+  TIMELINE.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'tl-btn' + (i === 0 ? ' active' : '');
+    b.textContent = t.id;
+    b.onclick = () => {
+      document.querySelectorAll('.tl-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      showTL(i);
+    };
+    wrap.appendChild(b);
+  });
+  showTL(0);
+}
+function showTL(i) {
+  const t = TIMELINE[i];
+  document.getElementById('timelineDetail').innerHTML = `
+    <h3 style="margin-top:0; font-size:15px; color:#fff">${t.title}</h3>
+    <p style="font-size:13px; margin:6px 0"><b style="color:var(--cyan)">Giả thuyết:</b> ${t.hyp}</p>
+    <p style="font-size:13px; margin:6px 0"><b style="color:var(--purple)">Phương pháp:</b> ${t.method}</p>
+    <p style="font-size:13px; margin:6px 0"><b style="color:var(--green)">Kết quả thực tế:</b> ${t.res}</p>
+    <p style="font-size:13px; margin:6px 0"><b style="color:var(--amber)">Lý do chuyển bước:</b> ${t.next}</p>
+  `;
+}
+
+// ==================== TAB 2: TENSOR SHAPES ====================
+function setHW(h, w) { document.getElementById('inpH').value = h; document.getElementById('inpW').value = w; updateShapes(); }
+function updateShapes() {
+  const h = Math.max(4, parseInt(document.getElementById('inpH').value) || 400);
+  const w = Math.max(4, parseInt(document.getElementById('inpW').value) || 600);
+  const ph = (4 - (h % 4)) % 4, pw = (4 - (w % 4)) % 4;
+  const hp = h + ph, wp = w + pw;
+  document.getElementById('shapeSummary').innerHTML =
+    `Ảnh đầu vào: <b>${w} × ${h} × 3</b> → Reflect Pad (bottom=+${ph}, right=+${pw}) → <b>(1, 3, ${hp}, ${wp})</b> → Sau suy luận crop chính xác về <b>(${h}, ${w}, 3) uint8</b> (không tự động resize!).`;
+  const rows = [
+    ["Input + mean_c", "concat([x, mean_c])", `(1, 4, ${hp}, ${wp})`, "Kênh 4 là độ sáng trung bình RGB"],
+    ["Illumination_Estimator", "Conv1×1 → DWConv5×5 → Conv1×1", `fea: (1, 40, ${hp}, ${wp}) | map: (1, 3, ${hp}, ${wp})`, "Sinh bản đồ chiếu sáng & đặc trưng dẫn hướng"],
+    ["Light-Up (ORF)", "x * illu_map + x", `(1, 3, ${hp}, ${wp})`, "Tăng sáng một giai đoạn theo mô hình Retinex"],
+    ["Denoiser.embedding", "Conv2d(3 → 40, 3×3)", `(1, 40, ${hp}, ${wp})`, "Chiếu sang không gian đặc trưng n_feat=40"],
+    ["Encoder[0] IGAB", "1 block, heads=1 (IG-MSA)", `(1, 40, ${hp}, ${wp})`, "Attention theo kênh có dẫn hướng chiếu sáng"],
+    ["Encoder[0] DownSample", "Conv2d(40 → 80, 4×4, s=2)", `(1, 80, ${hp/2}, ${wp/2})`, "Giảm mẫu lần 1 (H/2, W/2)"],
+    ["Encoder[1] IGAB", "2 blocks, heads=2 (IG-MSA)", `(1, 80, ${hp/2}, ${wp/2})`, "Trích đặc trưng ngữ cảnh trung gian"],
+    ["Encoder[1] DownSample", "Conv2d(80 → 160, 4×4, s=2)", `(1, 160, ${hp/4}, ${wp/4})`, "Giảm mẫu lần 2 (H/4, W/4) — lý do cần chia hết 4"],
+    ["Bottleneck IGAB", "2 blocks, heads=4 (IG-MSA)", `(1, 160, ${hp/4}, ${wp/4})`, "Tầng sâu nhất — tổng hợp ngữ cảnh toàn cục"],
+    ["Decoder[0] Up + Skip + IGAB", "ConvT2×2 → Fusion1×1 → 2 blks", `(1, 80, ${hp/2}, ${wp/2})`, "Khôi phục độ phân giải H/2, W/2"],
+    ["Decoder[1] Up + Skip + IGAB", "ConvT2×2 → Fusion1×1 → 1 blk", `(1, 40, ${hp}, ${wp})`, "Khôi phục độ phân giải đầy đủ"],
+    ["Denoiser.mapping + Add + Crop", "Conv3×3(40→3) + x_lu → Crop", `(${h}, ${w}, 3) uint8`, "Tổng 1,605,701 tham số đóng băng"]
+  ];
+  document.getElementById('shapeTableBody').innerHTML = rows.map(r =>
+    `<tr><td><b>${r[0]}</b></td><td><code>${r[1]}</code></td><td style="color:var(--cyan);font-family:monospace">${r[2]}</td><td class="muted">${r[3]}</td></tr>`
+  ).join('');
+}
+
+// ==================== TAB 3: Z-REF & 4x4 MATRIX & TONE CURVE ====================
+function setZPreset(mli, ci, e, ag) {
+  document.getElementById('sMLI').value = mli;
+  document.getElementById('sCI').value = ci;
+  document.getElementById('sE').value = e;
+  document.getElementById('sAG').value = ag;
+  calcZ();
+}
+function calcZ() {
+  const v = [
+    parseFloat(document.getElementById('sMLI').value),
+    parseFloat(document.getElementById('sCI').value),
+    parseFloat(document.getElementById('sE').value),
+    parseFloat(document.getElementById('sAG').value)
+  ];
+  document.getElementById('vMLI').textContent = v[0].toFixed(4);
+  document.getElementById('vCI').textContent = v[1].toFixed(4);
+  document.getElementById('vE').textContent = v[2].toFixed(4);
+  document.getElementById('vAG').textContent = v[3].toFixed(4);
+  const z = v.map((x, i) => (x - REF_MU[i]) / REF_SD[i]);
+  const zMean = (z[0] + z[1] + z[2] + z[3]) / 4;
+  document.getElementById('zResultBox').innerHTML =
+    `z_MLI     = (${v[0].toFixed(4)} − 0.2535) / 0.04652 = <b>${z[0].toFixed(4)}</b><br>` +
+    `z_CI      = (${v[1].toFixed(4)} − 0.1487) / 0.04569 = <b>${z[1].toFixed(4)}</b><br>` +
+    `z_Entropy = (${v[2].toFixed(4)} − 6.6792) / 0.33128 = <b>${z[2].toFixed(4)}</b><br>` +
+    `z_AG      = (${v[3].toFixed(4)} − 0.0588) / 0.03248 = <b>${z[3].toFixed(4)}</b><br>` +
+    `<span style="color:#4ade80; font-size:15px"><b>Z-Reference = mean(z) = ${zMean.toFixed(6)}</b></span>`;
+}
+
+let winN = 3;
+function setWinSize(n) {
+  winN = n;
+  document.getElementById('btnWin3').classList.toggle('active', n === 3);
+  document.getElementById('btnWin5').classList.toggle('active', n === 5);
+  buildWinGrid();
+  loadWinPreset('edge');
+}
+function buildWinGrid() {
+  const g = document.getElementById('winGrid');
+  g.innerHTML = '';
+  g.style.gridTemplateColumns = `repeat(${winN}, 58px)`;
+  const mid = Math.floor(winN / 2);
+  for (let r = 0; r < winN; r++) {
+    for (let c = 0; c < winN; c++) {
+      const inp = document.createElement('input');
+      inp.type = 'number'; inp.step = '0.05'; inp.min = '0'; inp.max = '1';
+      inp.id = `w_${r}_${c}`;
+      if (r === mid && c === mid) inp.className = 'center-cell';
+      inp.oninput = calcWindow;
+      g.appendChild(inp);
+    }
+  }
+}
+function loadWinPreset(kind) {
+  const mid = Math.floor(winN / 2);
+  for (let r = 0; r < winN; r++) {
+    for (let c = 0; c < winN; c++) {
+      let v = 0.20;
+      if (kind === 'edge') v = c < mid ? 0.15 : (c === mid ? 0.50 : 0.85);
+      else if (kind === 'dark') v = 0.10 + ((r + c) % 2) * 0.02;
+      else if (kind === 'spike') v = (r === mid && c === mid) ? 0.90 : 0.20;
+      else if (kind === 'noise') v = ((r + c) % 2 === 0) ? 0.10 : 0.90;
+      document.getElementById(`w_${r}_${c}`).value = v.toFixed(2);
+    }
+  }
+  calcWindow();
+}
+function readWin() {
+  const M = [];
+  for (let r = 0; r < winN; r++) {
+    M.push([]);
+    for (let c = 0; c < winN; c++) {
+      let x = parseFloat(document.getElementById(`w_${r}_${c}`).value);
+      if (isNaN(x)) x = 0;
+      M[r].push(Math.max(0, Math.min(1, x)));
+    }
+  }
+  return M;
+}
+function calcWindow() {
+  const M = readWin();
+  const op = document.getElementById('winOp').value;
+  const mid = Math.floor(winN / 2);
+  const center = M[mid][mid];
+  const box = document.getElementById('winSteps');
+
+  if (op === 'gauss') {
+    const K = winN === 3
+      ? [[1,2,1],[2,4,2],[1,2,1]]
+      : [[1,4,6,4,1],[4,16,24,16,4],[6,24,36,24,6],[4,16,24,16,4],[1,4,6,4,1]];
+    const denom = winN === 3 ? 16 : 256;
+    let wsum = 0;
+    for (let r = 0; r < winN; r++) for (let c = 0; c < winN; c++) wsum += K[r][c] * M[r][c];
+    const blur = wsum / denom;
+    const detail = center - blur;
+    const gFine = 12.0;
+    const rawBoost = center + gFine * detail;
+    const clamped = Math.max(0, Math.min(1, rawBoost));
+    box.innerHTML =
+      `<b>[1] Gaussian Blur (${winN}×${winN}, chuẩn hóa 1/${denom}):</b><br>` +
+      `Công thức: Blur = (1/${denom}) · Σ K[u,v] · L[u,v]<br>` +
+      `Tổng có trọng số Σ = ${wsum.toFixed(4)} → <b>Blur = ${blur.toFixed(4)}</b><br><br>` +
+      `<b>[2] High-Pass Detail Residual (SAME / USM):</b><br>` +
+      `D = L_tâm − Blur = ${center.toFixed(4)} − ${blur.toFixed(4)} = <b style="color:#fbbf24">${detail >= 0 ? '+' : ''}${detail.toFixed(4)}</b><br><br>` +
+      `<b>[3] Tăng cường chi tiết (ví dụ gain Fine g = 12.0, chưa gating):</b><br>` +
+      `L_out = clip(L_tâm + g·D, 0, 1) = clip(${center.toFixed(2)} + 12·(${detail.toFixed(4)})) = <b style="color:#4ade80">${clamped.toFixed(4)}</b>` +
+      `<br><span style="color:#94a3b8">(Nếu vùng phẳng có nhiễu, SAME nhân thêm cổng cấu trúc S·(1−σ_n) để kìm D!)</span>`;
+  } else if (op === 'localmean') {
+    const flat = M.flat();
+    const sum = flat.reduce((a,b)=>a+b, 0);
+    const mean = sum / (winN * winN);
+    const hf = center - mean;
+    const norm = hf / Math.max(mean, 0.065);
+    box.innerHTML =
+      `<b>Local Mean Pooling (${winN}×${winN}) — V6LearnableFusion.local_mean():</b><br>` +
+      `Công thức: base = (1/${winN*winN}) · Σ L[r,c]<br>` +
+      `Tổng Σ = ${sum.toFixed(4)} → <b>base = ${mean.toFixed(4)}</b><br><br>` +
+      `<b>High-Frequency Residual &amp; Normalized Detail:</b><br>` +
+      `hf = L_tâm − base = ${center.toFixed(4)} − ${mean.toFixed(4)} = <b>${hf >= 0 ? '+' : ''}${hf.toFixed(4)}</b><br>` +
+      `normalized = hf / max(base, 0.065) = <b style="color:#38bdf8">${norm >= 0 ? '+' : ''}${norm.toFixed(4)}</b>`;
+  } else if (op === 'sobel') {
+    const Sx = [[-1,0,1],[-2,0,2],[-1,0,1]];
+    const Sy = [[-1,-2,-1],[0,0,0],[1,2,1]];
+    let gx = 0, gy = 0;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const val = M[mid + dr][mid + dc];
+      gx += Sx[dr + 1][dc + 1] * val;
+      gy += Sy[dr + 1][dc + 1] * val;
+    }
+    const mag = Math.sqrt(gx*gx + gy*gy);
+    box.innerHTML =
+      `<b>Đạo hàm Sobel 3×3 tại tâm (${mid},${mid}) — Ước lượng Cấu trúc S:</b><br>` +
+      `Gx = (−L₀₀ + L₀₂) + (−2L₁₀ + 2L₁₂) + (−L₂₀ + L₂₂) = <b>${gx.toFixed(4)}</b><br>` +
+      `Gy = (−L₀₀ − 2L₀₁ − L₀₂) + (L₂₀ + 2L₂₁ + L₂₂) = <b>${gy.toFixed(4)}</b><br><br>` +
+      `Độ lớn biên: |G| = √(Gx² + Gy²) = √(${(gx*gx).toFixed(4)} + ${(gy*gy).toFixed(4)}) = <b style="color:#fbbf24">${mag.toFixed(4)}</b><br>` +
+      `<span style="color:#94a3b8">|G| lớn → cấu trúc S cao (cho phép khuếch đại chi tiết); |G| nhỏ → vùng phẳng (kìm hãm nhiễu).</span>`;
+  } else if (op === 'ag') {
+    let agSum = 0, cnt = 0, lines = [];
+    for (let r = 0; r < winN - 1; r++) {
+      for (let c = 0; c < winN - 1; c++) {
+        const dx = M[r][c+1] - M[r][c];
+        const dy = M[r+1][c] - M[r][c];
+        const g = Math.sqrt(dx*dx + dy*dy);
+        agSum += g; cnt++;
+        if (cnt <= 6) lines.push(`(${r},${c}): dx=${dx.toFixed(2)}, dy=${dy.toFixed(2)} → √(dx²+dy²)=${g.toFixed(4)}`);
+      }
+    }
+    const ag = agSum / cnt;
+    box.innerHTML =
+      `<b>Average Gradient (AG) — competition_metrics.py (KHÔNG chia √2):</b><br>` +
+      `Số cặp sai phân tiến hợp lệ: (${winN}−1)×(${winN}−1) = <b>${cnt}</b><br>` +
+      lines.join('<br>') + (cnt > 6 ? `<br>... (${cnt - 6} cặp nữa)` : '') +
+      `<br><br><b>AG = (1/${cnt}) · Σ √(dx² + dy²) = ${agSum.toFixed(4)} / ${cnt} = <span style="color:#4ade80">${ag.toFixed(4)}</span></b>`;
+  } else {
+    const flat = M.flat(), N = flat.length;
+    const mli = flat.reduce((a,b)=>a+b, 0) / N;
+    const var0 = flat.reduce((a,b)=>a+(b-mli)**2, 0) / N;
+    const ci = Math.sqrt(var0);
+    const hist = {};
+    flat.forEach(x => { const b = Math.round(x * 255); hist[b] = (hist[b]||0) + 1; });
+    let ent = 0;
+    Object.values(hist).forEach(k => { const p = k / N; ent -= p * Math.log2(p); });
+    box.innerHTML =
+      `<b>Thống kê trên cửa sổ ${winN}×${winN} (N = ${N} điểm ảnh):</b><br>` +
+      `• <b>MLI</b> = (1/${N}) Σ L = <b>${mli.toFixed(4)}</b><br>` +
+      `• Phương sai tổng thể (ddof=0): σ² = (1/${N}) Σ(L − MLI)² = ${var0.toFixed(6)}<br>` +
+      `• <b>CI</b> = √σ² = <b style="color:#38bdf8">${ci.toFixed(4)}</b><br>` +
+      `• Số mức xám khác nhau (sau rint(L·255)): ${Object.keys(hist).length}<br>` +
+      `• <b>Shannon Entropy</b> = −Σ p·log₂(p) = <b style="color:#4ade80">${ent.toFixed(4)} bits</b>`;
+  }
+}
+
+function drawToneCurve() {
+  const B = parseFloat(document.getElementById('sBound').value);
+  document.getElementById('vBound').textContent = B.toFixed(2);
+  const cv = document.getElementById('toneCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, pad = 34;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#263654'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, H/2); ctx.lineTo(W-16, H/2); ctx.moveTo(pad, 14); ctx.lineTo(pad, H-20); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px Segoe UI';
+  ctx.fillText('+B', 8, 24); ctx.fillText('0', 14, H/2+4); ctx.fillText('-B', 8, H-22);
+  ctx.fillText('y = 0 (Tối)', pad, H-5); ctx.fillText('y = 0.5 (Trung tính)', W/2-45, H-5); ctx.fillText('y = 1 (Sáng)', W-75, H-5);
+
+  const plot = (sign, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const y = i / 100;
+      const val = sign * B * (4 * y * (1 - y));
+      const px = pad + (W - pad - 18) * y;
+      const py = H/2 - (val / 0.13) * (H/2 - 18);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  };
+  plot(+1, '#22c55e'); plot(-1, '#f472b6');
+  ctx.fillStyle = '#86efac'; ctx.fillText(`+B·4y(1-y) max = +${B.toFixed(2)}`, W-170, 26);
+  ctx.fillStyle = '#f9a8d4'; ctx.fillText(`-B·4y(1-y) min = -${B.toFixed(2)}`, W-170, H-30);
+}
+
+// ==================== TAB 4: BENCHMARK & PARETO ====================
+let paretoMode = 'PSNR';
+let paretoPts = [];
+function filterBench(mode, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const rows = BENCH.filter(r =>
+    mode === 'all' ? true :
+    mode === 'presets' ? (r.preset !== '') :
+    r.grp === mode
+  );
+  document.getElementById('benchBody').innerHTML = rows.map(r => {
+    const cls = r.preset === 'comp' ? 'hl-comp' : r.preset === 'bal' ? 'hl-bal' : r.preset === 'rest' ? 'hl-rest' : '';
+    const tag = r.preset === 'comp' ? '<span class="small-tag t-green">Competition</span>' :
+                r.preset === 'bal'  ? '<span class="small-tag t-cyan">Balanced</span>' :
+                r.preset === 'rest' ? '<span class="small-tag t-pink">Restoration</span>' :
+                (r.grp === 'zhigh' ? '<span class="small-tag t-amber">Z-high</span>' : '<span class="muted">Rest.</span>');
+    return `<tr class="${cls}"><td><b>${r.id}</b></td><td>${r.name}</td><td>${tag}</td>
+      <td class="num"><b>${r.Z.toFixed(6)}</b></td><td class="num">${r.PSNR.toFixed(4)}</td><td class="num">${r.SSIM.toFixed(4)}</td>
+      <td class="num">${r.MLI.toFixed(4)}</td><td class="num">${r.CI.toFixed(4)}</td><td class="num">${r.E.toFixed(4)}</td><td class="num">${r.AG.toFixed(4)}</td>
+      <td class="num">${r.valZ.toFixed(5)}</td></tr>`;
+  }).join('');
+}
+
+function setParetoMode(m) {
+  paretoMode = m;
+  document.getElementById('btnParetoPSNR').classList.toggle('active', m === 'PSNR');
+  document.getElementById('btnParetoSSIM').classList.toggle('active', m === 'SSIM');
+  drawPareto();
+}
+function drawPareto() {
+  const cv = document.getElementById('paretoCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, padL = 54, padR = 26, padT = 24, padB = 40;
+  ctx.clearRect(0, 0, W, H);
+  const xs = BENCH.map(r => r.Z), ys = BENCH.map(r => r[paretoMode]);
+  const xMin = 1.9, xMax = 4.1;
+  const yMin = paretoMode === 'PSNR' ? 11.5 : 0.30;
+  const yMax = paretoMode === 'PSNR' ? 18.8 : 0.85;
+  const toX = x => padL + (x - xMin)/(xMax - xMin)*(W - padL - padR);
+  const toY = y => H - padB - (y - yMin)/(yMax - yMin)*(H - padT - padB);
+
+  // Grid
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const gy = padT + i*(H - padT - padB)/4;
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W-padR, gy); ctx.stroke();
+    const val = yMax - i*(yMax - yMin)/4;
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px Segoe UI';
+    ctx.fillText(paretoMode === 'PSNR' ? val.toFixed(1) : val.toFixed(2), 10, gy+4);
+  }
+  ctx.fillStyle = '#cbd5e1'; ctx.fillText('Z-Reference →', W/2 - 35, H - 10);
+
+  // Pareto front
+  const frontIds = paretoMode === 'PSNR'
+    ? ['M09','M06','M01','M03','M10','M08','M07','M04','M05']
+    : ['M09','M06','M01','M03','M02','M04','M05'];
+  const front = frontIds.map(id => BENCH.find(r => r.id === id));
+  ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([6,4]); ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  front.forEach((r, i) => { const px = toX(r.Z), py = toY(r[paretoMode]); if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
+  ctx.stroke(); ctx.setLineDash([]);
+
+  paretoPts = [];
+  BENCH.forEach(r => {
+    const px = toX(r.Z), py = toY(r[paretoMode]);
+    paretoPts.push({ px, py, r });
+    ctx.beginPath(); ctx.arc(px, py, r.preset ? 7 : 5, 0, Math.PI*2);
+    ctx.fillStyle = r.preset === 'comp' ? '#22c55e' : r.preset === 'bal' ? '#38bdf8' : r.preset === 'rest' ? '#f472b6' : '#94a3b8';
+    ctx.fill(); ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#f8fafc'; ctx.font = '11px Segoe UI';
+    ctx.fillText(r.id, px + 8, py - 4);
+  });
+}
+document.getElementById('paretoCanvas').addEventListener('mousemove', e => {
+  const rect = e.target.getBoundingClientRect();
+  const sx = e.target.width / rect.width, sy = e.target.height / rect.height;
+  const mx = (e.clientX - rect.left)*sx, my = (e.clientY - rect.top)*sy;
+  let best = null, bestD = 22;
+  paretoPts.forEach(p => { const d = Math.hypot(p.px - mx, p.py - my); if (d < bestD) { bestD = d; best = p.r; } });
+  if (best) {
+    document.getElementById('paretoHover').innerHTML =
+      `<b style="color:var(--cyan)">${best.id} (${best.name})</b> — Test Z = <b>${best.Z.toFixed(6)}</b> | PSNR = <b>${best.PSNR.toFixed(4)} dB</b> | SSIM = <b>${best.SSIM.toFixed(4)}</b> | AG = ${best.AG.toFixed(4)}`;
+  }
+});
+
+// ==================== TAB 5: CASE 00690 ====================
+function initCase690() {
+  document.getElementById('case00690Body').innerHTML = CASE690.map(r => {
+    const cls = r.id==='M05'?'hl-comp':r.id==='M04'?'hl-bal':r.id==='M09'?'hl-rest':'';
+    return `<tr class="${cls}"><td><b>${r.id}</b></td><td>${r.m}</td><td class="num"><b>${r.Z.toFixed(4)}</b></td><td class="num">${r.PSNR.toFixed(2)}</td><td class="num">${r.SSIM.toFixed(4)}</td><td class="num">${r.MLI.toFixed(4)}</td><td class="num">${r.CI.toFixed(4)}</td><td class="num">${r.E.toFixed(4)}</td><td class="num">${r.AG.toFixed(4)}</td><td class="num">${r.MAE.toFixed(4)}</td></tr>`;
+  }).join('');
+}
+function drawCase690() {
+  const cv = document.getElementById('case00690Canvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 45, padB = 38, padT = 30, bw = 24, gap = (W - padL - 20) / CASE690.length;
+  ctx.fillStyle = '#86efac'; ctx.font = '12px Segoe UI'; ctx.fillText('■ Z-Reference (×3.5 scale)', padL, 18);
+  ctx.fillStyle = '#7dd3fc'; ctx.fillText('■ PSNR (dB)', padL + 185, 18);
+  ctx.fillStyle = '#f9a8d4'; ctx.fillText('■ SSIM (×20 scale)', padL + 290, 18);
+
+  const maxV = 18.0;
+  const toH = v => (v / maxV) * (H - padT - padB);
+  CASE690.forEach((r, i) => {
+    const x0 = padL + i * gap + 8;
+    const hZ = toH(r.Z * 3.5), hP = toH(r.PSNR), hS = toH(r.SSIM * 20);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(x0, H - padB - hZ, bw, hZ);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(x0 + bw + 3, H - padB - hP, bw, hP);
+    ctx.fillStyle = '#f472b6'; ctx.fillRect(x0 + 2*(bw + 3), H - padB - hS, bw, hS);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '11px Segoe UI';
+    ctx.fillText(r.id, x0 + 22, H - 18);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10px Segoe UI';
+    ctx.fillText(r.m, x0 + 6, H - 5);
+  });
+}
+
+// ==================== TAB 7: Q&A ====================
+function renderQA() {
+  const q = document.getElementById('qaSearch').value.trim().toLowerCase();
+  const cat = document.getElementById('qaCat').value;
+  const list = QA_DATA.filter(it => (cat === 'all' || it.cat === cat) && (!q || it.q.toLowerCase().includes(q) || it.a.toLowerCase().includes(q)));
+  document.getElementById('qaList').innerHTML = list.length ? list.map(it =>
+    `<div class="qa-item"><div class="qa-q"><span class="qa-tag">${it.cat}</span>${it.q}</div><div class="qa-a">${it.a}</div></div>`
+  ).join('') : '<div class="muted">Không tìm thấy câu hỏi phù hợp.</div>';
+}
+
+// ==================== INIT ====================
+initTimeline();
+updateShapes();
+calcZ();
+setWinSize(3);
+drawToneCurve();
+filterBench('all');
+initCase690();
+renderQA();
+</script>
+</body>
+</html>
