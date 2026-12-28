@@ -278,7 +278,7 @@
     • <b>Bước (c) — <code>depth_conv 5×5</code> (kênh k = 0, thuộc nhóm 0 gồm 10 kênh c=0..9):</b><br/>
       &nbsp;&nbsp;Nhân chập 25 ô của ma trận 5×5 <code>x₁[0]</code> với bộ lọc 5×5 <code>K<sup>(dw)</sup><sub>0,0</sub></code> (bên dưới) cho <code>-0.038433</code>; cộng tiếp 9 kênh còn lại trong nhóm 0 (<code>-0.462349</code>) và bias b<sup>(dw)</sup><sub>0</sub> (<code>-0.069618</code>) ⇒ <b>F<sub>lu</sub>[0, 3, 3] = -0.570400</b>.<br/>
     • <b>Bước (d) — <code>conv2</code> (40 → 3 kênh):</b> nhân tổ hợp tuyến tính 40 kênh F<sub>lu</sub>[:, 3, 3] với W<sup>(2)</sup> + b<sup>(2)</sup> = [<code>+0.0736</code>, <code>+0.1274</code>, <code>+0.0262</code>]<br/>
-      &nbsp;&nbsp;⇒ Bản đồ hệ số sáng tại ô (3,3): <b>L̄(3,3) = (R: +0.0720, G: +1.0039, B: +0.3138)</b> (tức mạng dự đoán vùng này tối đến mức cần khuếch đại khoảng <b>1.5 lần</b>!).
+      &nbsp;&nbsp;⇒ Bản đồ hệ số sáng tại ô (3,3): <b>L̄(3,3) = (R: +0.0720, G: +1.0039, B: +0.3138)</b> (hệ số khuếch đại bước đầu trung bình <code>1 + mean(L̄)</code> ≈ <b>1.46 lần</b>, giữ mức vừa phải để tránh phóng đại nhiễu trước khi vào U-Net).
   </div>
 
   <div class="mats-row">
@@ -312,7 +312,7 @@
     • <b>Kênh R:</b> <code>0.0157</code> × (1 + <code>0.0720</code>) = <b>0.0168</b> (≈ mức 8-bit <b>4</b>)<br/>
     • <b>Kênh G:</b> <code>0.0392</code> × (1 + <code>1.0039</code>) = <b>0.0786</b> (≈ mức 8-bit <b>20</b>)<br/>
     • <b>Kênh B:</b> <code>0.0549</code> × (1 + <code>0.3138</code>) = <b>0.0721</b> (≈ mức 8-bit <b>18</b>)<br/>
-    ⇒ Ảnh tối <b>(4, 10, 14)</b> sau 1 phép nhân Retinex đã bừng sáng thành <b>X<sub>lu</sub> ≈ (4, 20, 18)</b> (vẫn còn hơi thô/lệch màu nhẹ trước khi qua Denoiser).
+    ⇒ Ảnh tối <b>(4, 10, 14)</b> sau phép nhân Retinex bước đầu thành <b>X<sub>lu</sub> ≈ (4, 20, 18)</b>; phần nâng sáng chính kèm khử nhiễu và cân bằng màu sẽ do khối <b>Denoiser U-Net (IG-MSA)</b> ở P1.3 thực hiện qua phần dư <b>D</b> dưới sự dẫn hướng của <b>F<sub>lu</sub></b>.
   </div>
 
   <div class="mats-row">
