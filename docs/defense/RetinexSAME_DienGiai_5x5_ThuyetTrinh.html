@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RetinexSAME V6 — Sơ đồ Pipeline &amp; Diễn giải Tính toán Chi tiết trên Ảnh Mẫu 5×5</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --paper: #ffffff; --ink: #1e293b; --muted: #5b6b82;
+    --line: #dbe3ee; --accent: #1d4ed8; --teal: #0f766e; --purple: #6d28d9;
+    --amber: #b45309; --orange-bg: #fff3e0; --orange-bd: #ea580c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.62;
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* Top title banner */
+  .hero {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.04);
+  }
+  .hero-kicker { font-size: 12px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--accent); }
+  .hero h1 { font-size: 26px; font-weight: 800; color: #0f172a; margin: 4px 0 6px; }
+  .hero p { color: var(--muted); font-size: 14px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+  }
+  .pill.teal { background: #f0fdfa; color: #115e59; border-color: #99f6e4; }
+  .pill.amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+
+  /* Quick sticky jump bar */
+  .toc {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(244,246,249,.95); backdrop-filter: blur(8px);
+    padding: 8px 0; margin-bottom: 16px; border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .toc a {
+    text-decoration: none; font-size: 12.5px; font-weight: 600; color: #334155;
+    background: #fff; border: 1px solid var(--line); padding: 5px 11px; border-radius: 7px;
+  }
+  .toc a:hover { background: #eff6ff; color: var(--accent); border-color: #93c5fd; }
+
+  /* Architecture Diagram (PAN2022 clean textbook card style) */
+  .arch-card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 2px 10px rgba(15,23,42,.04);
+  }
+  .arch-card h2 { font-size: 20px; color: #0f172a; margin-bottom: 4px; }
+  .arch-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .stage-box {
+    border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; background: #f8fafc;
+  }
+  .stage-box.blue   { background: #f0f7ff; border-color: #93c5fd; }
+  .stage-box.teal   { background: #f0fdfa; border-color: #5eead4; }
+  .stage-box.purple { background: #f5f3ff; border-color: #c4b5fd; }
+  .stage-box.amber  { background: #fffbeb; border-color: #fcd34d; }
+  .stage-box.rose   { background: #fff1f2; border-color: #fda4af; }
+  .st-hdr { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+  .st-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .st-col { background: rgba(255,255,255,.78); border: 1px solid rgba(148,163,184,.35); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; }
+  .st-code { font-size: 10.5px; font-weight: 800; letter-spacing: .5px; color: var(--accent); text-transform: uppercase; margin-bottom: 3px; }
+  .st-math { font-family: "Cambria Math", Georgia, serif; font-size: 13.5px; color: #0f172a; font-weight: 600; }
+  .arrow-down { text-align: center; font-size: 18px; color: #64748b; margin: 4px 0; font-weight: 700; }
+  .branch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+
+  /* Step Sections */
+  .step-sec {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(15,23,42,.03);
+  }
+  .step-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .7px; color: var(--accent); text-transform: uppercase; }
+  .step-sec h2 { font-size: 19px; color: #0f172a; margin: 2px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .qa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .qa-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; font-size: 13.5px; }
+  .qa-box b { color: #0f172a; display: block; margin-bottom: 3px; }
+
+  .formula {
+    background: #f0f7ff; border-left: 4px solid var(--accent); border-radius: 6px;
+    padding: 11px 15px; margin: 10px 0; font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 16px; color: #0f172a; line-height: 1.75; overflow-x: auto;
+  }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: .9em; line-height: 1.1; }
+  .frac .n { border-bottom: 1.4px solid #0f172a; padding: 0 4px 2px; }
+  .frac .d { padding: 2px 4px 0; }
+
+  .sub-box {
+    background: var(--orange-bg); border: 1px solid #fdba74; border-left: 4px solid var(--orange-bd);
+    border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 13.5px; color: #431407;
+  }
+  .sub-box code { background: rgba(255,255,255,.75); padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12.5px; }
+
+  /* Matrices */
+  .mats-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 12px 0; }
+  .tbl-block { overflow-x: auto; }
+  .tbl-cap { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+  table.mat { border-collapse: collapse; font-family: Consolas, monospace; font-size: 11.5px; background: #fff; }
+  table.mat td {
+    border: 1px solid #cbd5e1; padding: 5px 7px; text-align: right; white-space: nowrap;
+    font-variant-numeric: tabular-nums; color: #1e293b;
+  }
+  table.mat.rgb td { text-align: left; font-size: 10.8px; line-height: 1.3; padding: 4px 6px; }
+  table.mat td.ctr {
+    background: var(--orange-bg); border: 2px solid var(--orange-bd); font-weight: 800; color: #9a3412;
+  }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid #64748b; margin-right: 4px; vertical-align: middle; }
+
+  /* Summary tables */
+  table.summary { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  table.summary th, table.summary td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+  table.summary th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+  table.summary td.r, table.summary th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hl { background: #f0fdf4; font-weight: 700; }
+
+  /* Interactive cell picker */
+  .picker-grid { display: grid; grid-template-columns: repeat(5, 62px); gap: 5px; margin: 10px 0; }
+  .picker-btn {
+    padding: 8px 4px; border-radius: 7px; border: 1.5px solid #cbd5e1; background: #fff;
+    cursor: pointer; font-family: Consolas, monospace; font-size: 11.5px; font-weight: 700; text-align: center;
+  }
+  .picker-btn:hover { border-color: var(--accent); background: #eff6ff; }
+  .picker-btn.active { background: var(--orange-bg); border-color: var(--orange-bd); color: #9a3412; }
+
+  .footer-bar {
+    background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px 16px;
+    font-size: 13.5px; color: #14532d; margin-top: 14px; font-weight: 600;
+  }
+  @media print { .toc { display: none; } body { background: #fff; } .step-sec, .arch-card, .hero { box-shadow: none; break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ==================== HEADER ==================== -->
+<div class="hero">
+  <div class="hero-kicker">Trường Đại học Thủy Lợi • Khoa CNTT • Môn Xử lý ảnh • Lớp 66TTNT1 • Nhóm 3 • GVHD: TS. Đinh Phú Hùng</div>
+  <h1>RetinexSAME V6 — Diễn giải Chi tiết Quá trình &amp; Công thức trên Ảnh Mẫu 5×5</h1>
+  <p>Tài liệu bổ trợ thuyết trình và giải thích báo cáo: theo dõi chính xác từng bước tính từ ảnh đầu vào <b>5×5×3</b> thật (trích tại tọa độ <code>x=88, y=155</code> của ảnh <b>Offline Demo Sample scene_01</b>) qua <b>Retinexformer V4</b>, <b>SAME V2.1 D04</b>, <b>V6 Analytical (M04/M05)</b>, <b>V6 Fusion CNN (M09)</b> cho đến <b>bộ chấm điểm Z-Reference</b>. Ô tô màu <b style="color:#ea580c">cam</b> luôn là ô giữa (hàng 3, cột 3).</p>
+  <div class="hero-meta">
+    <span class="pill">100% số liệu tính thật bằng Python</span>
+    <span class="pill teal">Khớp code: RetinexFormer_arch.py • same_v21.py • v6_analytical.py • capacity_fusion.py</span>
+    <span class="pill amber">Ô tâm (3,3): Low (4, 10, 14) → V4 (82, 95, 111) → M05 (116, 129, 146)</span>
+  </div>
+</div>
+
+<!-- ==================== QUICK TOC ==================== -->
+<div class="toc">
+  <a href="#s-arch">Sơ đồ tổng thể</a>
+  <a href="#p0">P0 · Đầu vào</a>
+  <a href="#p1">P1 · Retinexformer V4</a>
+  <a href="#p2">P2 · RGB → CIELAB L</a>
+  <a href="#p3">P3 · Cấu trúc S &amp; Nhiễu</a>
+  <a href="#p4">P4 · SAME V2.1 D04 (M02)</a>
+  <a href="#p5">P5 · V6 Analytical (M04, M05)</a>
+  <a href="#p6">P6 · V6 Fusion CNN (M09)</a>
+  <a href="#p7">P7 · Tính Metric &amp; Z-Ref</a>
+  <a href="#p8">Kiểm tra từng ô (25 ô)</a>
+</div>
+
+<!-- ==================== OVERVIEW DIAGRAM (PAN2022 STYLE) ==================== -->
+<div class="arch-card" id="s-arch">
+  <h2>Kiến trúc tổng thể RetinexSAME V6 · Theo dõi phép tính từ ảnh đầu vào đến ảnh kết quả</h2>
+  <div class="arch-sub">Ảnh RGB 5×5 (từ Offline Demo Sample scene_01) → Backbone Retinexformer V4 đóng băng → 3 nhánh xử lý (SAME D04 / V6 Analytical / V6 Fusion CNN) → Đánh giá định lượng</div>
+
+  <div class="stage-box">
+    <div class="st-hdr">P0 · Đọc ảnh và chuẩn hóa RGB</div>
+    <div class="st-cols">
+      <div class="st-col"><div class="st-code">RS-0.1 · ĐẦU VÀO</div><div class="st-math">X = RGB₈ / 255 ∈ [0, 1]</div>Đổi BGR → RGB, chia 255. Ô giữa (3, 3) có RGB₈ = (4, 10, 14).</div>
+      <div class="st-col"><div class="st-code">RS-0.2 · REFLECT PAD</div><div class="st-math">H<sub>p</sub> = ⌈H/4⌉·4 , W<sub>p</sub> = ⌈W/4⌉·4</div>Phản chiếu viền đến bội số của 4 để qua 2 tầng giảm mẫu U-Net, rồi crop đúng về (H, W).</div>
+    </div>
+  </div>
+  <div class="arrow-down">↓</div>
+
+  <div class="stage-box blue">
+    <div class="st-hdr">P1 · Backbone Retinexformer V4 (Đóng băng · 1,605,701 tham số · M01)</div>
+    <div class="st-cols">
+      <div class="st-col"><div class="st-code">RS-1.1 · ILLUMINATION ESTIMATOR</div><div class="st-math">[F<sub>lu</sub>, L̄] = Est(concat(X, mean<sub>c</sub>(X)))</div>Conv1×1 → DWConv5×5 → Conv1×1. Sinh đặc trưng chiếu sáng 40 kênh &amp; bản đồ 3 kênh.</div>
+      <div class="st-col"><div class="st-code">RS-1.2 · LIGHT-UP (ORF)</div><div class="st-math">X<sub>lu</sub> = X ⊙ L̄ + X</div>Nâng sáng ảnh tối trong 1 giai đoạn theo mô hình Retinex I = R ⊙ T.</div>
+      <div class="st-col"><div class="st-code">RS-1.3 · DENOISER U-NET (IG-MSA)</div><div class="st-math">V4 = uint8(rint(clip(X<sub>lu</sub>+D, 0, 1)·255))</div>2 tầng Enc/Dec + Bottleneck, Attention theo kênh O(HW). Ô tâm → (82, 95, 111).</div>
+    </div>
+  </div>
+  <div class="arrow-down">↓ &nbsp;<span style="font-size:12px;color:#475569">Đầu ra V4 được tái sử dụng cho 3 nhánh bên dưới</span></div>
+
+  <div class="branch-grid">
+    <div class="stage-box teal">
+      <div class="st-hdr">Nhánh A · SAME V2.1 D04 (M02)</div>
+      <div class="st-col" style="margin-bottom:8px"><div class="st-code">P2–P3 · LAB &amp; CẤU TRÚC</div><div class="st-math">L = rgb2lab(V4)/100 → S, σ<sub>n</sub></div>Tách độ sáng L, ước lượng biên cấu trúc S và nhiễu σ<sub>n</sub>.</div>
+      <div class="st-col"><div class="st-code">P4 · CONTRAST + DETAIL SONG SONG</div><div class="st-math">Δ<sub>tot</sub> = (L<sub>c</sub>−L) + Δ<sub>detail</sub>·w<sub>exp</sub><br>L<sub>out</sub> = soft_limit(L, Δ<sub>tot</sub>)<sup>0.95</sup></div>CLAHE (clip=6) + 3 tần số [12, 6, 0.5], detail_mix=0.25. Ô tâm → (106, 119, 136).</div>
+    </div>
+
+    <div class="stage-box amber">
+      <div class="st-hdr">Nhánh B · V6 Analytical (M04, M05)</div>
+      <div class="st-col" style="margin-bottom:8px"><div class="st-code">P5 · BÙ CHI TIẾT + TONE CÓ CHẶN</div><div class="st-math">L' = L<sub>V4</sub> + Δ<sub>detail</sub> + Δ<sub>tone</sub></div><b>M05 SAME_D:</b> song song v4_hf (cap=0.018) + local_high tone → D04.<br><b>M04 SAME_F:</b> chi tiết dẫn hướng Low → D04.</div>
+      <div class="st-col"><div class="st-code">KẾT QUẢ COMPETITION (M05)</div><div class="st-math">Test Z = 3.9212 (100/100 thắng D04)</div>Ô tâm M05 → (116, 129, 146).</div>
+    </div>
+
+    <div class="stage-box purple">
+      <div class="st-hdr">Nhánh C · V6 Fusion CNN (M06–M10)</div>
+      <div class="st-col" style="margin-bottom:8px"><div class="st-code">P6 · MẠNG NHỎ 26,642 THAM SỐ</div><div class="st-math">r = σ(z<sub>0</sub>)·ρ·p + B·tanh(z<sub>1</sub>)·4y(1−y)</div>Nhận 12 kênh từ (Low, V4), 4×Conv3×3 + SiLU. B=0.04 (B/C/D), 0.08 (E/250).</div>
+      <div class="st-col"><div class="st-code">GAMUT-SAFE RESTORATION (M09)</div><div class="st-math">I<sub>fus</sub> = V4 + clamp(r, −min, 1−max)</div>Test PSNR = <b>18.06 dB</b>, SSIM = <b>0.7974</b>. Ô tâm M09 → (79, 92, 108).</div>
+    </div>
+  </div>
+  <div class="arrow-down">↓</div>
+
+  <div class="stage-box rose">
+    <div class="st-hdr">P7 · Bộ Đánh giá Khoa học (<code>competition_metrics.py</code>)</div>
+    <div class="st-cols">
+      <div class="st-col"><div class="st-code">KHÔNG THAM CHIẾU</div><div class="st-math">MLI, CI (ddof=0), Entropy, AG</div>Tính trên CIELAB L*/100 (`skimage`). AG = mean(√(dx²+dy²)) không chia √2.</div>
+      <div class="st-col"><div class="st-code">Z-REFERENCE (CỐ ĐỊNH 5×4)</div><div class="st-math">Z = mean( (m<sub>k</sub> − μ<sub>k</sub>) / σ<sub>k</sub> )</div>Dùng μ, σ cố định từ 5 mốc tham chiếu, không tính lại trên tập test.</div>
+      <div class="st-col"><div class="st-code">CÓ THAM CHIẾU (CHỈ KHI CÓ GT)</div><div class="st-math">PSNR, SSIM (range=255), MAE, MSE</div>Không có Ground Truth → hiển thị <b>N/A</b>.</div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    Ô giữa (3, 3) của ảnh mẫu: &nbsp;Low (4, 10, 14) &nbsp;→&nbsp; V4 (82, 95, 111) &nbsp;→&nbsp; M02 D04 (106, 119, 136) &nbsp;→&nbsp; M05 SAME_D (116, 129, 146) &nbsp;|&nbsp; M09 E/250 (79, 92, 108) &nbsp;|&nbsp; GT (77, 102, 129)
+  </div>
+</div>
+
+<!-- ==================== P0: INPUT ==================== -->
+<section class="step-sec" id="p0">
+  <div class="step-kicker">P0 · RS-0.1 · ĐẦU VÀO &amp; CHUẨN HÓA RGB</div>
+  <h2>Đưa ảnh thiếu sáng 8-bit [0, 255] về số thực [0, 1]</h2>
+  <div class="qa-grid">
+    <div class="qa-box"><b>Ảnh đầu vào có bao nhiêu số?</b>Mảnh mẫu 5×5×3 gồm 25 điểm ảnh × 3 kênh (R, G, B) = 75 giá trị nguyên 8-bit. OpenCV đọc theo thứ tự BGR nên cần đảo sang RGB trước khi tính.</div>
+    <div class="qa-box"><b>Tính để làm gì?</b>Đưa mọi giá trị về cùng thang [0, 1] để nạp vào mạng neural PyTorch và công thức chuyển màu CIELAB. Bước này chỉ đổi đơn vị, chưa tăng sáng.</div>
+  </div>
+  <div class="formula">X = <span class="frac"><span class="n">RGB<sub>8</sub></span><span class="d">255</span></span> ∈ [0, 1]<sup>5×5×3</sup></div>
+  <div class="sub-box">
+    <b>Thay số tại ô giữa (hàng 3, cột 3 — tô cam):</b>
+    RGB<sub>8</sub> = (<code>4</code>, <code>10</code>, <code>14</code>) &nbsp;→&nbsp;
+    X = (<code>4/255</code>, <code>10/255</code>, <code>14/255</code>) ≈ (<b>0.0157</b>; <b>0.0392</b>; <b>0.0549</b>).
+  </div>
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Đầu vào · Low RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(9,11,13)"></span>R 9<br>G 11<br>B 13</td><td class=""><span class="sw" style="background:rgb(7,13,13)"></span>R 7<br>G 13<br>B 13</td><td class=""><span class="sw" style="background:rgb(9,11,13)"></span>R 9<br>G 11<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,12,13)"></span>R 6<br>G 12<br>B 13</td><td class=""><span class="sw" style="background:rgb(3,8,10)"></span>R 3<br>G 8<br>B 10</td></tr><tr><td class=""><span class="sw" style="background:rgb(5,10,14)"></span>R 5<br>G 10<br>B 14</td><td class=""><span class="sw" style="background:rgb(9,13,14)"></span>R 9<br>G 13<br>B 14</td><td class=""><span class="sw" style="background:rgb(9,10,17)"></span>R 9<br>G 10<br>B 17</td><td class=""><span class="sw" style="background:rgb(8,12,11)"></span>R 8<br>G 12<br>B 11</td><td class=""><span class="sw" style="background:rgb(6,10,14)"></span>R 6<br>G 10<br>B 14</td></tr><tr><td class=""><span class="sw" style="background:rgb(8,14,13)"></span>R 8<br>G 14<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,10,12)"></span>R 6<br>G 10<br>B 12</td><td class="ctr"><span class="sw" style="background:rgb(4,10,14)"></span>R 4<br>G 10<br>B 14</td><td class=""><span class="sw" style="background:rgb(7,8,13)"></span>R 7<br>G 8<br>B 13</td><td class=""><span class="sw" style="background:rgb(4,9,12)"></span>R 4<br>G 9<br>B 12</td></tr><tr><td class=""><span class="sw" style="background:rgb(9,11,16)"></span>R 9<br>G 11<br>B 16</td><td class=""><span class="sw" style="background:rgb(6,9,17)"></span>R 6<br>G 9<br>B 17</td><td class=""><span class="sw" style="background:rgb(5,11,13)"></span>R 5<br>G 11<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,11,15)"></span>R 6<br>G 11<br>B 15</td><td class=""><span class="sw" style="background:rgb(4,9,7)"></span>R 4<br>G 9<br>B 7</td></tr><tr><td class=""><span class="sw" style="background:rgb(8,6,13)"></span>R 8<br>G 6<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,8,17)"></span>R 6<br>G 8<br>B 17</td><td class=""><span class="sw" style="background:rgb(5,8,14)"></span>R 5<br>G 8<br>B 14</td><td class=""><span class="sw" style="background:rgb(7,9,13)"></span>R 7<br>G 9<br>B 13</td><td class=""><span class="sw" style="background:rgb(12,8,14)"></span>R 12<br>G 8<br>B 14</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra · X = Low / 255 (5×5×3)</div><table class="mat rgb"><tr><td class="">R 0.0353<br>G 0.0431<br>B 0.0510</td><td class="">R 0.0275<br>G 0.0510<br>B 0.0510</td><td class="">R 0.0353<br>G 0.0431<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0471<br>B 0.0510</td><td class="">R 0.0118<br>G 0.0314<br>B 0.0392</td></tr><tr><td class="">R 0.0196<br>G 0.0392<br>B 0.0549</td><td class="">R 0.0353<br>G 0.0510<br>B 0.0549</td><td class="">R 0.0353<br>G 0.0392<br>B 0.0667</td><td class="">R 0.0314<br>G 0.0471<br>B 0.0431</td><td class="">R 0.0235<br>G 0.0392<br>B 0.0549</td></tr><tr><td class="">R 0.0314<br>G 0.0549<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0392<br>B 0.0471</td><td class="ctr">R 0.0157<br>G 0.0392<br>B 0.0549</td><td class="">R 0.0275<br>G 0.0314<br>B 0.0510</td><td class="">R 0.0157<br>G 0.0353<br>B 0.0471</td></tr><tr><td class="">R 0.0353<br>G 0.0431<br>B 0.0627</td><td class="">R 0.0235<br>G 0.0353<br>B 0.0667</td><td class="">R 0.0196<br>G 0.0431<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0431<br>B 0.0588</td><td class="">R 0.0157<br>G 0.0353<br>B 0.0275</td></tr><tr><td class="">R 0.0314<br>G 0.0235<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0314<br>B 0.0667</td><td class="">R 0.0196<br>G 0.0314<br>B 0.0549</td><td class="">R 0.0275<br>G 0.0353<br>B 0.0510</td><td class="">R 0.0471<br>G 0.0314<br>B 0.0549</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ==================== P1: RETINEXFORMER V4 ==================== -->
+<section class="step-sec" id="p1">
+  <div class="step-kicker">P1 · RS-1.1 ĐẾN RS-1.3 · RETINEXFORMER V4 (M01)</div>
+  <h2>Phục hồi ánh sáng và khử nhiễu bằng Backbone Retinexformer V4 đóng băng</h2>
+  <div class="qa-grid">
+    <div class="qa-box"><b>Retinexformer làm gì bên trong?</b>(1) Tính trung bình 3 kênh <code>mean_c</code> ghép thành 4 kênh → <b>Illumination Estimator</b> (Conv1×1 → DWConv5×5 → Conv1×1) ước lượng bản đồ sáng L̄ và đặc trưng F<sub>lu</sub>.<br>(2) Nâng sáng 1 giai đoạn <code>X_lu = X ⊙ L̄ + X</code>.<br>(3) <b>Denoiser U-Net (IG-MSA)</b> khử nhiễu vùng tối với độ phức tạp tuyến tính O(HW).</div>
+    <div class="qa-box"><b>Đóng góp của Nhóm 3 ở V4 là gì?</b>Giữ nguyên kiến trúc Retinexformer (Cai et al., ICCV 2023, <b>1,605,701 tham số</b>) và huấn luyện fine-tune với <b>Loss V4 Metric-Aware</b> (<code>pixel:1, ssim:0.1, mli:1, ci:2, ag:3, ent:0.05, noise:2, color:0.2</code>), rồi đóng băng checkpoint <code>V4_best_z.pth</code>.</div>
+  </div>
+  <div class="formula">
+    mean<sub>c</sub> = <span class="frac"><span class="n">R + G + B</span><span class="d">3</span></span> &nbsp;→&nbsp;
+    X<sub>lu</sub> = X ⊙ L̄ + X &nbsp;→&nbsp;
+    <b>V4<sub>8</sub> = uint8( rint( clip(X<sub>lu</sub> + Denoiser(X<sub>lu</sub>, F<sub>lu</sub>), 0, 1) × 255 ) )</b>
+  </div>
+  <div class="sub-box">
+    <b>Thay số tại ô giữa (hàng 3, cột 3):</b>
+    Đầu vào tối RGB₈ = (<code>4, 10, 14</code>), trung bình kênh <code>mean_c = 0.0366</code>.
+    Sau khi đi qua toàn mạng Retinexformer V4 (có Reflect Pad chia hết 4 và lượng tử hóa uint8), ô giữa được nâng sáng và khử nhiễu thành
+    <b>V4 RGB₈ = (82, 95, 111)</b> (trên toàn ảnh Offline Demo Sample scene_01: PSNR = <b>18.74 dB</b>, SSIM = <b>0.8235</b>, Z = <b>2.2106</b>).
+  </div>
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Đầu vào · Low RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(9,11,13)"></span>R 9<br>G 11<br>B 13</td><td class=""><span class="sw" style="background:rgb(7,13,13)"></span>R 7<br>G 13<br>B 13</td><td class=""><span class="sw" style="background:rgb(9,11,13)"></span>R 9<br>G 11<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,12,13)"></span>R 6<br>G 12<br>B 13</td><td class=""><span class="sw" style="background:rgb(3,8,10)"></span>R 3<br>G 8<br>B 10</td></tr><tr><td class=""><span class="sw" style="background:rgb(5,10,14)"></span>R 5<br>G 10<br>B 14</td><td class=""><span class="sw" style="background:rgb(9,13,14)"></span>R 9<br>G 13<br>B 14</td><td class=""><span class="sw" style="background:rgb(9,10,17)"></span>R 9<br>G 10<br>B 17</td><td class=""><span class="sw" style="background:rgb(8,12,11)"></span>R 8<br>G 12<br>B 11</td><td class=""><span class="sw" style="background:rgb(6,10,14)"></span>R 6<br>G 10<br>B 14</td></tr><tr><td class=""><span class="sw" style="background:rgb(8,14,13)"></span>R 8<br>G 14<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,10,12)"></span>R 6<br>G 10<br>B 12</td><td class="ctr"><span class="sw" style="background:rgb(4,10,14)"></span>R 4<br>G 10<br>B 14</td><td class=""><span class="sw" style="background:rgb(7,8,13)"></span>R 7<br>G 8<br>B 13</td><td class=""><span class="sw" style="background:rgb(4,9,12)"></span>R 4<br>G 9<br>B 12</td></tr><tr><td class=""><span class="sw" style="background:rgb(9,11,16)"></span>R 9<br>G 11<br>B 16</td><td class=""><span class="sw" style="background:rgb(6,9,17)"></span>R 6<br>G 9<br>B 17</td><td class=""><span class="sw" style="background:rgb(5,11,13)"></span>R 5<br>G 11<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,11,15)"></span>R 6<br>G 11<br>B 15</td><td class=""><span class="sw" style="background:rgb(4,9,7)"></span>R 4<br>G 9<br>B 7</td></tr><tr><td class=""><span class="sw" style="background:rgb(8,6,13)"></span>R 8<br>G 6<br>B 13</td><td class=""><span class="sw" style="background:rgb(6,8,17)"></span>R 6<br>G 8<br>B 17</td><td class=""><span class="sw" style="background:rgb(5,8,14)"></span>R 5<br>G 8<br>B 14</td><td class=""><span class="sw" style="background:rgb(7,9,13)"></span>R 7<br>G 9<br>B 13</td><td class=""><span class="sw" style="background:rgb(12,8,14)"></span>R 12<br>G 8<br>B 14</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra M01 · Retinexformer V4 RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(89,98,112)"></span>R 89<br>G 98<br>B 112</td><td class=""><span class="sw" style="background:rgb(88,98,114)"></span>R 88<br>G 98<br>B 114</td><td class=""><span class="sw" style="background:rgb(84,97,112)"></span>R 84<br>G 97<br>B 112</td><td class=""><span class="sw" style="background:rgb(82,96,111)"></span>R 82<br>G 96<br>B 111</td><td class=""><span class="sw" style="background:rgb(79,92,109)"></span>R 79<br>G 92<br>B 109</td></tr><tr><td class=""><span class="sw" style="background:rgb(88,99,115)"></span>R 88<br>G 99<br>B 115</td><td class=""><span class="sw" style="background:rgb(90,99,115)"></span>R 90<br>G 99<br>B 115</td><td class=""><span class="sw" style="background:rgb(86,99,115)"></span>R 86<br>G 99<br>B 115</td><td class=""><span class="sw" style="background:rgb(84,96,113)"></span>R 84<br>G 96<br>B 113</td><td class=""><span class="sw" style="background:rgb(80,96,112)"></span>R 80<br>G 96<br>B 112</td></tr><tr><td class=""><span class="sw" style="background:rgb(86,98,111)"></span>R 86<br>G 98<br>B 111</td><td class=""><span class="sw" style="background:rgb(86,96,112)"></span>R 86<br>G 96<br>B 112</td><td class="ctr"><span class="sw" style="background:rgb(82,95,111)"></span>R 82<br>G 95<br>B 111</td><td class=""><span class="sw" style="background:rgb(79,92,109)"></span>R 79<br>G 92<br>B 109</td><td class=""><span class="sw" style="background:rgb(75,90,105)"></span>R 75<br>G 90<br>B 105</td></tr><tr><td class=""><span class="sw" style="background:rgb(79,91,108)"></span>R 79<br>G 91<br>B 108</td><td class=""><span class="sw" style="background:rgb(78,90,107)"></span>R 78<br>G 90<br>B 107</td><td class=""><span class="sw" style="background:rgb(76,90,108)"></span>R 76<br>G 90<br>B 108</td><td class=""><span class="sw" style="background:rgb(76,90,106)"></span>R 76<br>G 90<br>B 106</td><td class=""><span class="sw" style="background:rgb(69,84,100)"></span>R 69<br>G 84<br>B 100</td></tr><tr><td class=""><span class="sw" style="background:rgb(67,70,96)"></span>R 67<br>G 70<br>B 96</td><td class=""><span class="sw" style="background:rgb(69,74,97)"></span>R 69<br>G 74<br>B 97</td><td class=""><span class="sw" style="background:rgb(68,77,102)"></span>R 68<br>G 77<br>B 102</td><td class=""><span class="sw" style="background:rgb(72,80,99)"></span>R 72<br>G 80<br>B 99</td><td class=""><span class="sw" style="background:rgb(70,79,101)"></span>R 70<br>G 79<br>B 101</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Tham chiếu · Ground Truth RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(80,109,128)"></span>R 80<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,109,128)"></span>R 78<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(77,109,129)"></span>R 77<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,109,129)"></span>R 75<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,109,129)"></span>R 74<br>G 109<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,105,128)"></span>R 80<br>G 105<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,105,129)"></span>R 78<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,105,129)"></span>R 77<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,105,129)"></span>R 75<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,105,129)"></span>R 74<br>G 105<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,102,129)"></span>R 80<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,102,129)"></span>R 78<br>G 102<br>B 129</td><td class="ctr"><span class="sw" style="background:rgb(77,102,129)"></span>R 77<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,102,129)"></span>R 75<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,102,129)"></span>R 74<br>G 102<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,98,129)"></span>R 80<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,98,129)"></span>R 78<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,98,129)"></span>R 77<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,98,129)"></span>R 75<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,98,130)"></span>R 74<br>G 98<br>B 130</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,94,129)"></span>R 80<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,94,129)"></span>R 78<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,94,130)"></span>R 77<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(75,94,130)"></span>R 75<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(74,94,130)"></span>R 74<br>G 94<br>B 130</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ==================== P2: RGB -> LAB L ==================== -->
+<section class="step-sec" id="p2">
+  <div class="step-kicker">P2 · RS-2.1 · CHUYỂN KHÔNG GIAN MÀU CIELAB</div>
+  <h2>Tách kênh độ sáng L* chuẩn hóa về [0, 1] bằng <code>skimage.color.rgb2lab</code></h2>
+  <div class="qa-grid">
+    <div class="qa-box"><b>Tại sao phải đổi từ RGB sang CIELAB?</b>CIELAB tách riêng độ sáng <b>L*</b> khỏi sắc độ <b>(a*, b*)</b>. Khi tăng cường tương phản và chi tiết chỉ trên kênh L, màu sắc gốc của vật thể được giữ ổn định hơn nhiều so với xử lý trực tiếp trên 3 kênh RGB.</div>
+    <div class="qa-box"><b>Vì sao dùng <code>skimage</code> mà không dùng OpenCV?</b><code>skimage.color.rgb2lab</code> tính trên số thực <code>float64 [0,1]</code> và khớp tuyệt đối với <code>competition_metrics.py</code> của Kaggle, tránh sai số lượng tử 8-bit nội bộ của OpenCV.</div>
+  </div>
+  <div class="formula">
+    c<sub>lin</sub> = sRGB_to_Linear(V4 / 255) &nbsp;→&nbsp; Y = 0.2126·R<sub>lin</sub> + 0.7152·G<sub>lin</sub> + 0.0722·B<sub>lin</sub> &nbsp;→&nbsp;
+    L* = 116·f(Y) − 16 &nbsp;→&nbsp; <b>L = clip(L* / 100, 0, 1)</b>
+  </div>
+  <div class="sub-box">
+    <b>Thay số tại ô giữa (3, 3):</b>
+    V4 RGB₈ = (<code>82, 95, 111</code>) → chuẩn hóa (<code>0.3216; 0.3725; 0.4353</code>)
+    → <code>rgb2lab</code> cho L* = <b>39.79</b> → <b>L = 0.397912</b>.
+  </div>
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Đầu vào · V4 RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(89,98,112)"></span>R 89<br>G 98<br>B 112</td><td class=""><span class="sw" style="background:rgb(88,98,114)"></span>R 88<br>G 98<br>B 114</td><td class=""><span class="sw" style="background:rgb(84,97,112)"></span>R 84<br>G 97<br>B 112</td><td class=""><span class="sw" style="background:rgb(82,96,111)"></span>R 82<br>G 96<br>B 111</td><td class=""><span class="sw" style="background:rgb(79,92,109)"></span>R 79<br>G 92<br>B 109</td></tr><tr><td class=""><span class="sw" style="background:rgb(88,99,115)"></span>R 88<br>G 99<br>B 115</td><td class=""><span class="sw" style="background:rgb(90,99,115)"></span>R 90<br>G 99<br>B 115</td><td class=""><span class="sw" style="background:rgb(86,99,115)"></span>R 86<br>G 99<br>B 115</td><td class=""><span class="sw" style="background:rgb(84,96,113)"></span>R 84<br>G 96<br>B 113</td><td class=""><span class="sw" style="background:rgb(80,96,112)"></span>R 80<br>G 96<br>B 112</td></tr><tr><td class=""><span class="sw" style="background:rgb(86,98,111)"></span>R 86<br>G 98<br>B 111</td><td class=""><span class="sw" style="background:rgb(86,96,112)"></span>R 86<br>G 96<br>B 112</td><td class="ctr"><span class="sw" style="background:rgb(82,95,111)"></span>R 82<br>G 95<br>B 111</td><td class=""><span class="sw" style="background:rgb(79,92,109)"></span>R 79<br>G 92<br>B 109</td><td class=""><span class="sw" style="background:rgb(75,90,105)"></span>R 75<br>G 90<br>B 105</td></tr><tr><td class=""><span class="sw" style="background:rgb(79,91,108)"></span>R 79<br>G 91<br>B 108</td><td class=""><span class="sw" style="background:rgb(78,90,107)"></span>R 78<br>G 90<br>B 107</td><td class=""><span class="sw" style="background:rgb(76,90,108)"></span>R 76<br>G 90<br>B 108</td><td class=""><span class="sw" style="background:rgb(76,90,106)"></span>R 76<br>G 90<br>B 106</td><td class=""><span class="sw" style="background:rgb(69,84,100)"></span>R 69<br>G 84<br>B 100</td></tr><tr><td class=""><span class="sw" style="background:rgb(67,70,96)"></span>R 67<br>G 70<br>B 96</td><td class=""><span class="sw" style="background:rgb(69,74,97)"></span>R 69<br>G 74<br>B 97</td><td class=""><span class="sw" style="background:rgb(68,77,102)"></span>R 68<br>G 77<br>B 102</td><td class=""><span class="sw" style="background:rgb(72,80,99)"></span>R 72<br>G 80<br>B 99</td><td class=""><span class="sw" style="background:rgb(70,79,101)"></span>R 70<br>G 79<br>B 101</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra · Ma trận độ sáng L = L*/100 (5×5)</div><table class="mat"><tr><td class="">0.412618</td><td class="">0.412553</td><td class="">0.405792</td><td class="">0.400927</td><td class="">0.385865</td></tr><tr><td class="">0.415885</td><td class="">0.417434</td><td class="">0.414371</td><td class="">0.403159</td><td class="">0.399829</td></tr><tr><td class="">0.409946</td><td class="">0.404326</td><td class="ctr">0.397912</td><td class="">0.385865</td><td class="">0.375315</td></tr><tr><td class="">0.382465</td><td class="">0.378303</td><td class="">0.377186</td><td class="">0.376426</td><td class="">0.350544</td></tr><tr><td class="">0.304433</td><td class="">0.318651</td><td class="">0.329098</td><td class="">0.340154</td><td class="">0.336334</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ==================== P3: STRUCTURE & NOISE ==================== -->
+<section class="step-sec" id="p3">
+  <div class="step-kicker">P3 · RS-3.1 · ƯỚC LƯỢNG CẤU TRÚC S &amp; NHIỄU σₙ (SAME)</div>
+  <h2>Phân biệt biên cấu trúc thật với vùng phẳng có nhiễu</h2>
+  <div class="qa-grid">
+    <div class="qa-box"><b>Bản đồ cấu trúc S là gì?</b>Mỗi ô S ∈ [0, 1] cho biết xác suất vị trí đó thuộc <b>biên/chi tiết thật</b> (S gần 1) hay <b>vùng nền phẳng</b> (S gần 0), tính từ độ lớn gradient và mức nhiễu toàn cục σ<sub>n</sub> của ảnh.</div>
+    <div class="qa-box"><b>Tính S và σ<sub>n</sub> để làm gì?</b>Nếu tăng nét (Unsharp Mask / CLAHE) đồng đều trên mọi điểm ảnh, nhiễu hạt ở vùng tối phẳng sẽ bị phóng đại rất mạnh. Bản đồ S đóng vai trò van điều tiết cho cả hai nhánh Contrast và Detail của SAME V2.1.</div>
+  </div>
+  <div class="formula">
+    [S, σ<sub>n</sub>] = estimate_structure(L) &nbsp;&nbsp;(dựa trên Gradient cục bộ &amp; phương sai nhiễu MAD trên phần dư cao tần)
+  </div>
+  <div class="sub-box">
+    <b>Kết quả thực tế từ <code>same_enhancement.estimate_structure(L)</code> trên ảnh Offline Demo Sample scene_01:</b>
+    Mức nhiễu toàn ảnh <b>σ<sub>n</sub> = 0.003110</b>.
+    Tại ô giữa (3, 3): <b>L = 0.397912</b> → Độ tin cậy cấu trúc <b>S = 0.478073</b>
+    (trọng số thích ứng cấu trúc S<sup>0.8</sup> = <b>0.554109</b>).
+  </div>
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Đầu vào · Ma trận L (5×5)</div><table class="mat"><tr><td class="">0.412618</td><td class="">0.412553</td><td class="">0.405792</td><td class="">0.400927</td><td class="">0.385865</td></tr><tr><td class="">0.415885</td><td class="">0.417434</td><td class="">0.414371</td><td class="">0.403159</td><td class="">0.399829</td></tr><tr><td class="">0.409946</td><td class="">0.404326</td><td class="ctr">0.397912</td><td class="">0.385865</td><td class="">0.375315</td></tr><tr><td class="">0.382465</td><td class="">0.378303</td><td class="">0.377186</td><td class="">0.376426</td><td class="">0.350544</td></tr><tr><td class="">0.304433</td><td class="">0.318651</td><td class="">0.329098</td><td class="">0.340154</td><td class="">0.336334</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra · Bản đồ cấu trúc S (5×5)</div><table class="mat"><tr><td class="">0.452702</td><td class="">0.460231</td><td class="">0.441920</td><td class="">0.405583</td><td class="">0.380546</td></tr><tr><td class="">0.398857</td><td class="">0.406138</td><td class="">0.410132</td><td class="">0.401046</td><td class="">0.397110</td></tr><tr><td class="">0.492879</td><td class="">0.487895</td><td class="ctr">0.478073</td><td class="">0.462968</td><td class="">0.454612</td></tr><tr><td class="">0.598567</td><td class="">0.586517</td><td class="">0.563493</td><td class="">0.537596</td><td class="">0.520732</td></tr><tr><td class="">0.700435</td><td class="">0.698049</td><td class="">0.691552</td><td class="">0.683644</td><td class="">0.677791</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ==================== P4: SAME V2.1 D04 ==================== -->
+<section class="step-sec" id="p4">
+  <div class="step-kicker">P4 · RS-4.1 ĐẾN RS-4.3 · SAME V2.1 D04 ĐÓNG BĂNG (M02)</div>
+  <h2>Tách độc lập Nhánh Contrast (CLAHE) và Nhánh Detail Đa tỷ lệ, rồi Hợp nhất Song song</h2>
+  <div class="qa-grid">
+    <div class="qa-box"><b>11 tham số đóng băng trong <code>D04_config.json</code>:</b><code>clip_limit=6.0</code>, <code>alpha=1.0</code>, <code>contrast_min_weight=0.3</code>, <code>gains=[12.0, 6.0, 0.5]</code>, <code>sigmas=[0.7, 1.5, 3.0]</code>, <code>detail_mix=0.25</code>, <code>structure_gamma=0.8</code>, <code>noise_strength=1.0</code>, <code>min_gain=0.1</code>, <code>fusion_mode="parallel"</code>, <code>gamma=0.95</code>.</div>
+    <div class="qa-box"><b>Tại sao chọn <code>fusion_mode = "parallel"</code>?</b>Thay vì khuếch đại chi tiết trực tiếp trên đầu ra CLAHE (dễ phóng đại nhiễu đã bị CLAHE kéo lên), SAME V2.1 tính riêng <code>Δ_contrast = Lc − L</code> và <code>Δ_detail</code> trên nguồn trộn <code>0.75·L + 0.25·Lc</code>, rồi mới cộng song song và nén mềm.</div>
+  </div>
+
+  <div class="formula">
+    <b>(1) Nhánh Contrast:</b> L<sub>c</sub> = adaptive_clahe(L, S; clip=6.0, min_w=0.3) &nbsp;→&nbsp; <b>Δ<sub>contrast</sub> = L<sub>c</sub> − L</b><br/>
+    <b>(2) Nhánh Detail:</b> L<sub>src</sub> = 0.75·L + 0.25·L<sub>c</sub> &nbsp;→&nbsp; <b>Δ<sub>detail</sub> = adaptive_multiscale(L<sub>src</sub>, S, σ<sub>n</sub>; g=[12,6,0.5], σ=[0.7,1.5,3.0]) · w<sub>exp</sub>(L<sub>src</sub>)</b><br/>
+    <b>(3) Hợp nhất &amp; Gamma:</b> Δ<sub>total</sub> = Δ<sub>contrast</sub> + Δ<sub>detail</sub> &nbsp;→&nbsp; <b>L<sub>out</sub> = clip( soft_luminance_limit(L, Δ<sub>total</sub>)<sup>0.95</sup>, 0, 1 )</b>
+  </div>
+
+  <div class="sub-box">
+    <b>Thay số chính xác tại ô giữa (hàng 3, cột 3) từ chạy thật <code>same_v21(..., return_maps=True)</code>:</b><br/>
+    • <b>Nhánh Contrast:</b> L = <code>0.397912</code> → L<sub>c</sub> = <code>0.447904</code> → <b>Δ<sub>contrast</sub> = +0.049992</b><br/>
+    • <b>Nguồn chi tiết:</b> L<sub>src</sub> = 0.75×0.397912 + 0.25×0.447904 = <code>0.410410</code> → <b>Δ<sub>detail</sub> = +0.030312</b><br/>
+    • <b>Tổng phần dư song song:</b> Δ<sub>total</sub> = (+0.049992) + (+0.030312) = <b>+0.080305</b><br/>
+    • <b>Sau Soft Limiting + Gamma 0.95:</b> L<sub>out</sub> = <b>0.495719</b> → <code>gamut_safe_lab2rgb</code> cho <b>M02 D04 RGB₈ = (106, 119, 136)</b>!
+  </div>
+
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Trung gian · L_contrast (5×5)</div><table class="mat"><tr><td class="">0.496289</td><td class="">0.491579</td><td class="">0.459251</td><td class="">0.440494</td><td class="">0.387342</td></tr><tr><td class="">0.510468</td><td class="">0.509241</td><td class="">0.503487</td><td class="">0.461101</td><td class="">0.442229</td></tr><tr><td class="">0.509679</td><td class="">0.480275</td><td class="ctr">0.447904</td><td class="">0.403426</td><td class="">0.378730</td></tr><tr><td class="">0.425839</td><td class="">0.397691</td><td class="">0.391212</td><td class="">0.387848</td><td class="">0.304570</td></tr><tr><td class="">0.169503</td><td class="">0.198109</td><td class="">0.232750</td><td class="">0.273758</td><td class="">0.254206</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Δ_contrast = Lc − L (5×5)</div><table class="mat"><tr><td class="">+0.083671</td><td class="">+0.079026</td><td class="">+0.053459</td><td class="">+0.039568</td><td class="">+0.001477</td></tr><tr><td class="">+0.094582</td><td class="">+0.091807</td><td class="">+0.089117</td><td class="">+0.057942</td><td class="">+0.042400</td></tr><tr><td class="">+0.099733</td><td class="">+0.075950</td><td class="ctr">+0.049992</td><td class="">+0.017561</td><td class="">+0.003415</td></tr><tr><td class="">+0.043374</td><td class="">+0.019388</td><td class="">+0.014025</td><td class="">+0.011421</td><td class="">−0.045974</td></tr><tr><td class="">−0.134930</td><td class="">−0.120543</td><td class="">−0.096347</td><td class="">−0.066396</td><td class="">−0.082128</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Δ_detail sau cổng S, σₙ (5×5)</div><table class="mat"><tr><td class="">+0.096142</td><td class="">+0.121173</td><td class="">+0.054367</td><td class="">+0.016560</td><td class="">−0.102883</td></tr><tr><td class="">+0.094053</td><td class="">+0.114037</td><td class="">+0.127121</td><td class="">+0.051390</td><td class="">+0.023721</td></tr><tr><td class="">+0.147919</td><td class="">+0.080465</td><td class="ctr">+0.030312</td><td class="">−0.022622</td><td class="">−0.091685</td></tr><tr><td class="">+0.031746</td><td class="">−0.051135</td><td class="">−0.062829</td><td class="">−0.046921</td><td class="">−0.296754</td></tr><tr><td class="">−0.980502</td><td class="">−0.873352</td><td class="">−0.781699</td><td class="">−0.639159</td><td class="">−0.710057</td></tr></table></div>
+  </div>
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Δ_total = Δ_contrast + Δ_detail (5×5)</div><table class="mat"><tr><td class="">+0.179813</td><td class="">+0.200199</td><td class="">+0.107826</td><td class="">+0.056128</td><td class="">−0.101406</td></tr><tr><td class="">+0.188635</td><td class="">+0.205844</td><td class="">+0.216237</td><td class="">+0.109332</td><td class="">+0.066120</td></tr><tr><td class="">+0.247652</td><td class="">+0.156415</td><td class="ctr">+0.080305</td><td class="">−0.005061</td><td class="">−0.088270</td></tr><tr><td class="">+0.075120</td><td class="">−0.031747</td><td class="">−0.048804</td><td class="">−0.035500</td><td class="">−0.342728</td></tr><tr><td class="">−1.115432</td><td class="">−0.993895</td><td class="">−0.878046</td><td class="">−0.705556</td><td class="">−0.792185</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra · L_output sau Gamma 0.95 (5×5)</div><table class="mat"><tr><td class="">0.602862</td><td class="">0.620731</td><td class="">0.529869</td><td class="">0.475140</td><td class="">0.305211</td></tr><tr><td class="">0.613792</td><td class="">0.630248</td><td class="">0.636251</td><td class="">0.528725</td><td class="">0.483822</td></tr><tr><td class="">0.658339</td><td class="">0.573775</td><td class="ctr">0.495719</td><td class="">0.399638</td><td class="">0.307139</td></tr><tr><td class="">0.475462</td><td class="">0.365488</td><td class="">0.347457</td><td class="">0.359877</td><td class="">0.098202</td></tr><tr><td class="">0.000591</td><td class="">0.001736</td><td class="">0.004206</td><td class="">0.013275</td><td class="">0.007748</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra M02 · SAME D04 RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(137,146,161)"></span>R 137<br>G 146<br>B 161</td><td class=""><span class="sw" style="background:rgb(140,151,168)"></span>R 140<br>G 151<br>B 168</td><td class=""><span class="sw" style="background:rgb(115,128,144)"></span>R 115<br>G 128<br>B 144</td><td class=""><span class="sw" style="background:rgb(100,114,130)"></span>R 100<br>G 114<br>B 130</td><td class=""><span class="sw" style="background:rgb(60,73,89)"></span>R 60<br>G 73<br>B 89</td></tr><tr><td class=""><span class="sw" style="background:rgb(138,149,166)"></span>R 138<br>G 149<br>B 166</td><td class=""><span class="sw" style="background:rgb(144,153,170)"></span>R 144<br>G 153<br>B 170</td><td class=""><span class="sw" style="background:rgb(142,155,173)"></span>R 142<br>G 155<br>B 173</td><td class=""><span class="sw" style="background:rgb(115,127,145)"></span>R 115<br>G 127<br>B 145</td><td class=""><span class="sw" style="background:rgb(101,117,133)"></span>R 101<br>G 117<br>B 133</td></tr><tr><td class=""><span class="sw" style="background:rgb(149,161,176)"></span>R 149<br>G 161<br>B 176</td><td class=""><span class="sw" style="background:rgb(128,138,156)"></span>R 128<br>G 138<br>B 156</td><td class="ctr"><span class="sw" style="background:rgb(106,119,136)"></span>R 106<br>G 119<br>B 136</td><td class=""><span class="sw" style="background:rgb(82,95,112)"></span>R 82<br>G 95<br>B 112</td><td class=""><span class="sw" style="background:rgb(59,74,88)"></span>R 59<br>G 74<br>B 88</td></tr><tr><td class=""><span class="sw" style="background:rgb(102,114,131)"></span>R 102<br>G 114<br>B 131</td><td class=""><span class="sw" style="background:rgb(75,87,104)"></span>R 75<br>G 87<br>B 104</td><td class=""><span class="sw" style="background:rgb(69,83,101)"></span>R 69<br>G 83<br>B 101</td><td class=""><span class="sw" style="background:rgb(72,86,102)"></span>R 72<br>G 86<br>B 102</td><td class=""><span class="sw" style="background:rgb(12,29,42)"></span>R 12<br>G 29<br>B 42</td></tr><tr><td class=""><span class="sw" style="background:rgb(0,0,3)"></span>R 0<br>G 0<br>B 3</td><td class=""><span class="sw" style="background:rgb(0,0,4)"></span>R 0<br>G 0<br>B 4</td><td class=""><span class="sw" style="background:rgb(0,1,7)"></span>R 0<br>G 1<br>B 7</td><td class=""><span class="sw" style="background:rgb(0,5,18)"></span>R 0<br>G 5<br>B 18</td><td class=""><span class="sw" style="background:rgb(0,3,12)"></span>R 0<br>G 3<br>B 12</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ==================== P5: V6 ANALYTICAL (M04 & M05) ==================== -->
+<section class="step-sec" id="p5">
+  <div class="step-kicker">P5 · RS-5.1 · V6 ANALYTICAL — M05 SAME_D (COMPETITION) &amp; M04 SAME_F (BALANCED)</div>
+  <h2>Bơm phần dư Giải tích có Chặn biên trước SAME D04 (Không cần huấn luyện thêm)</h2>
+  <div class="qa-grid">
+    <div class="qa-box"><b>M05 SAME_D làm gì? (Đạt Z cao nhất = 3.9212 trên Test)</b>Tính song song hai phần dư nhỏ trên kênh L của V4: chi tiết cao tần <code>Δ_detail</code> (<code>v4_hf</code>, σ=1.3, gain=0.45, kẹp cứng <code>±0.018</code>) và chỉnh tông <code>Δ_tone</code> (<code>local_high</code>, anchor=0.55, lc=0.10), cộng vào L<sub>V4</sub> rồi mới đưa qua <b>SAME D04</b>.</div>
+    <div class="qa-box"><b>M04 SAME_F làm gì? (Cân bằng, Z = 3.6853, PSNR = 12.60)</b>Chỉ trích chi tiết còn thiếu từ ảnh <b>Low gốc</b> (<code>input_guided</code>, lọc nhiễu <code>noise=0.012</code>, yêu cầu cùng dấu <code>aligned</code>) nhân với trọng số tin cậy vùng sáng rồi đưa qua <b>SAME D04</b> → thống trị Pareto trước M02 D04 trên cả Z &amp; PSNR!</div>
+  </div>
+  <div class="formula">
+    <b>M05 SAME_D:</b> &nbsp; L'<sub>pre</sub> = clip( L<sub>V4</sub> + Δ<sub>detail,v4_hf</sub> + Δ<sub>tone,local_high</sub>, 0, 1 ) &nbsp;&nbsp;→&nbsp;&nbsp; <b>I<sub>M05</sub> = SAME_D04( Lab2RGB(L'<sub>pre</sub>) )</b>
+  </div>
+  <div class="sub-box">
+    <b>Thay số thực tế tại ô giữa (3, 3) của M05 SAME_D:</b>
+    L<sub>V4</sub> = <code>0.397912</code> &nbsp;+&nbsp; Δ<sub>detail</sub> = <code>+0.000000</code> &nbsp;+&nbsp; Δ<sub>tone</sub> = <code>-0.005456</code>
+    → L'<sub>pre</sub> = <b>0.392456</b> → Sau khi đi qua SAME D04 cho <b>M05 RGB₈ = (116, 129, 146)</b>
+    (so với M04 SAME_F: <b>(104, 117, 133)</b>).
+  </div>
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">V6 Detail Δ_d (cap ±0.018) · 5×5</div><table class="mat"><tr><td class="">+0.006843</td><td class="">+0.007775</td><td class="">+0.005385</td><td class="">+0.003215</td><td class="">−0.004423</td></tr><tr><td class="">+0.000000</td><td class="">+0.008165</td><td class="">+0.008078</td><td class="">+0.004303</td><td class="">+0.000000</td></tr><tr><td class="">+0.008109</td><td class="">+0.000000</td><td class="ctr">+0.000000</td><td class="">−0.000139</td><td class="">−0.004438</td></tr><tr><td class="">+0.000833</td><td class="">−0.001599</td><td class="">−0.002206</td><td class="">−0.002163</td><td class="">−0.013800</td></tr><tr><td class="">−0.018000</td><td class="">−0.018000</td><td class="">−0.018000</td><td class="">−0.018000</td><td class="">−0.018000</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">V6 Tone Δ_t (local_high) · 5×5</div><table class="mat"><tr><td class="">−0.004462</td><td class="">−0.004515</td><td class="">−0.005103</td><td class="">−0.005549</td><td class="">−0.006802</td></tr><tr><td class="">−0.004077</td><td class="">−0.004003</td><td class="">−0.004299</td><td class="">−0.005245</td><td class="">−0.005577</td></tr><tr><td class="">−0.004405</td><td class="">−0.004896</td><td class="ctr">−0.005456</td><td class="">−0.006468</td><td class="">−0.007368</td></tr><tr><td class="">−0.006432</td><td class="">−0.006806</td><td class="">−0.006945</td><td class="">−0.007063</td><td class="">−0.009176</td></tr><tr><td class="">−0.012480</td><td class="">−0.011389</td><td class="">−0.010605</td><td class="">−0.009781</td><td class="">−0.010147</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra M05 · SAME_D RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(164,173,189)"></span>R 164<br>G 173<br>B 189</td><td class=""><span class="sw" style="background:rgb(171,181,199)"></span>R 171<br>G 181<br>B 199</td><td class=""><span class="sw" style="background:rgb(137,151,167)"></span>R 137<br>G 151<br>B 167</td><td class=""><span class="sw" style="background:rgb(111,125,141)"></span>R 111<br>G 125<br>B 141</td><td class=""><span class="sw" style="background:rgb(51,64,80)"></span>R 51<br>G 64<br>B 80</td></tr><tr><td class=""><span class="sw" style="background:rgb(140,151,169)"></span>R 140<br>G 151<br>B 169</td><td class=""><span class="sw" style="background:rgb(162,172,189)"></span>R 162<br>G 172<br>B 189</td><td class=""><span class="sw" style="background:rgb(162,176,194)"></span>R 162<br>G 176<br>B 194</td><td class=""><span class="sw" style="background:rgb(133,145,163)"></span>R 133<br>G 145<br>B 163</td><td class=""><span class="sw" style="background:rgb(109,126,143)"></span>R 109<br>G 126<br>B 143</td></tr><tr><td class=""><span class="sw" style="background:rgb(175,188,202)"></span>R 175<br>G 188<br>B 202</td><td class=""><span class="sw" style="background:rgb(132,143,160)"></span>R 132<br>G 143<br>B 160</td><td class="ctr"><span class="sw" style="background:rgb(116,129,146)"></span>R 116<br>G 129<br>B 146</td><td class=""><span class="sw" style="background:rgb(86,99,116)"></span>R 86<br>G 99<br>B 116</td><td class=""><span class="sw" style="background:rgb(53,68,82)"></span>R 53<br>G 68<br>B 82</td></tr><tr><td class=""><span class="sw" style="background:rgb(117,129,147)"></span>R 117<br>G 129<br>B 147</td><td class=""><span class="sw" style="background:rgb(84,97,114)"></span>R 84<br>G 97<br>B 114</td><td class=""><span class="sw" style="background:rgb(83,97,115)"></span>R 83<br>G 97<br>B 115</td><td class=""><span class="sw" style="background:rgb(90,104,120)"></span>R 90<br>G 104<br>B 120</td><td class=""><span class="sw" style="background:rgb(0,18,31)"></span>R 0<br>G 18<br>B 31</td></tr><tr><td class=""><span class="sw" style="background:rgb(0,0,1)"></span>R 0<br>G 0<br>B 1</td><td class=""><span class="sw" style="background:rgb(0,0,1)"></span>R 0<br>G 0<br>B 1</td><td class=""><span class="sw" style="background:rgb(0,0,1)"></span>R 0<br>G 0<br>B 1</td><td class=""><span class="sw" style="background:rgb(0,1,5)"></span>R 0<br>G 1<br>B 5</td><td class=""><span class="sw" style="background:rgb(0,1,3)"></span>R 0<br>G 1<br>B 3</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra M04 · SAME_F RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(134,143,158)"></span>R 134<br>G 143<br>B 158</td><td class=""><span class="sw" style="background:rgb(137,148,165)"></span>R 137<br>G 148<br>B 165</td><td class=""><span class="sw" style="background:rgb(112,125,141)"></span>R 112<br>G 125<br>B 141</td><td class=""><span class="sw" style="background:rgb(98,112,127)"></span>R 98<br>G 112<br>B 127</td><td class=""><span class="sw" style="background:rgb(62,75,92)"></span>R 62<br>G 75<br>B 92</td></tr><tr><td class=""><span class="sw" style="background:rgb(135,146,163)"></span>R 135<br>G 146<br>B 163</td><td class=""><span class="sw" style="background:rgb(141,150,167)"></span>R 141<br>G 150<br>B 167</td><td class=""><span class="sw" style="background:rgb(139,152,170)"></span>R 139<br>G 152<br>B 170</td><td class=""><span class="sw" style="background:rgb(112,125,142)"></span>R 112<br>G 125<br>B 142</td><td class=""><span class="sw" style="background:rgb(98,114,131)"></span>R 98<br>G 114<br>B 131</td></tr><tr><td class=""><span class="sw" style="background:rgb(145,158,172)"></span>R 145<br>G 158<br>B 172</td><td class=""><span class="sw" style="background:rgb(125,136,153)"></span>R 125<br>G 136<br>B 153</td><td class="ctr"><span class="sw" style="background:rgb(104,117,133)"></span>R 104<br>G 117<br>B 133</td><td class=""><span class="sw" style="background:rgb(84,97,114)"></span>R 84<br>G 97<br>B 114</td><td class=""><span class="sw" style="background:rgb(61,76,91)"></span>R 61<br>G 76<br>B 91</td></tr><tr><td class=""><span class="sw" style="background:rgb(100,112,129)"></span>R 100<br>G 112<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,86,103)"></span>R 74<br>G 86<br>B 103</td><td class=""><span class="sw" style="background:rgb(68,82,100)"></span>R 68<br>G 82<br>B 100</td><td class=""><span class="sw" style="background:rgb(71,85,101)"></span>R 71<br>G 85<br>B 101</td><td class=""><span class="sw" style="background:rgb(14,30,44)"></span>R 14<br>G 30<br>B 44</td></tr><tr><td class=""><span class="sw" style="background:rgb(0,0,3)"></span>R 0<br>G 0<br>B 3</td><td class=""><span class="sw" style="background:rgb(0,1,5)"></span>R 0<br>G 1<br>B 5</td><td class=""><span class="sw" style="background:rgb(0,2,9)"></span>R 0<br>G 2<br>B 9</td><td class=""><span class="sw" style="background:rgb(0,5,19)"></span>R 0<br>G 5<br>B 19</td><td class=""><span class="sw" style="background:rgb(0,3,13)"></span>R 0<br>G 3<br>B 13</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ==================== P6: V6 LEARNABLE & CAPACITY FUSION (M09) ==================== -->
+<section class="step-sec" id="p6">
+  <div class="step-kicker">P6 · RS-6.1 · V6 CAPACITY FUSION E/250 (M09 — RESTORATION MODE)</div>
+  <h2>Mạng CNN Siêu nhẹ (26,642 tham số) hiệu chỉnh V4 An toàn Gamut — Đạt PSNR cao nhất 18.06 dB</h2>
+  <div class="qa-grid">
+    <div class="qa-box"><b>Kiến trúc &amp; Đếm chính xác 26,642 tham số:</b>Từ cặp <code>(Low, V4)</code> tạo 12 kênh đặc trưng (dùng <code>AvgPool 5×5</code> phản chiếu biên) → 4 tầng Conv 3×3 + SiLU (<code>12→32→32→32→16</code>) + Head Conv 1×1 (<code>16→2</code>).<br><b>Tổng tham số:</b> 3,488 + 9,248 + 9,248 + 4,624 + 34 = <b>26,642</b> (nhỏ hơn V4 60 lần!).</div>
+    <div class="qa-box"><b>Tại sao M09 phục hồi trung thực nhất (không lệch màu)?</b>Đầu ra <code>r</code> được kẹp trong <code>[−min_c(V4), 1 − max_c(V4)]</code> rồi cộng <b>cùng một giá trị</b> cho cả 3 kênh R, G, B nên hiệu màu giữa các kênh được bảo toàn tuyệt đối, với <code>tone_bound B = 0.08</code>.</div>
+  </div>
+  <div class="formula">
+    g = σ(z<sub>0</sub>) &nbsp;;&nbsp; t = 0.08·tanh(z<sub>1</sub>)·4y(1−y) &nbsp;;&nbsp; r = g·ρ·p + t<br/>
+    <b>correction = clip(r, −min<sub>c</sub>(V4), 1 − max<sub>c</sub>(V4))</b> &nbsp;&nbsp;→&nbsp;&nbsp; <b>I<sub>M09</sub> = V4 + correction</b>
+  </div>
+  <div class="sub-box">
+    <b>Thay số thực tế tại ô giữa (3, 3) từ <code>CapacityFusion(tone_bound=0.08)</code> (<code>E_iter_250.pt</code>):</b><br/>
+    • <code>gate = 0.05695</code>, <code>reliability ρ = 0.08396</code>, <code>proposal p = -0.00000</code> → nhánh detail = <code>-0.000000</code><br/>
+    • <code>tone t = -0.012214</code> → sau kẹp gamut <b>correction = -0.012214</b><br/>
+    • Cộng vào V4 (0.3216; 0.3725; 0.4353) → <b>M09 E/250 RGB₈ = (79, 92, 108)</b> (tiến sát Ground Truth <b>(77, 102, 129)</b>!).
+  </div>
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Bản đồ Tone t (B=0.08) · 5×5</div><table class="mat"><tr><td class="">−0.013233</td><td class="">−0.013068</td><td class="">−0.012789</td><td class="">−0.012677</td><td class="">−0.012592</td></tr><tr><td class="">−0.013279</td><td class="">−0.013154</td><td class="">−0.012817</td><td class="">−0.012433</td><td class="">−0.012339</td></tr><tr><td class="">−0.012671</td><td class="">−0.012523</td><td class="ctr">−0.012214</td><td class="">−0.011826</td><td class="">−0.011572</td></tr><tr><td class="">−0.012435</td><td class="">−0.012419</td><td class="">−0.012380</td><td class="">−0.012325</td><td class="">−0.011848</td></tr><tr><td class="">−0.014418</td><td class="">−0.014979</td><td class="">−0.015428</td><td class="">−0.015876</td><td class="">−0.015821</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Bản đồ Correction sau Gamut-Clamp · 5×5</div><table class="mat"><tr><td class="">−0.013233</td><td class="">−0.013007</td><td class="">−0.012781</td><td class="">−0.012639</td><td class="">−0.012681</td></tr><tr><td class="">−0.013279</td><td class="">−0.013064</td><td class="">−0.012817</td><td class="">−0.012362</td><td class="">−0.012339</td></tr><tr><td class="">−0.012587</td><td class="">−0.012523</td><td class="ctr">−0.012214</td><td class="">−0.011910</td><td class="">−0.011645</td></tr><tr><td class="">−0.012377</td><td class="">−0.012432</td><td class="">−0.012344</td><td class="">−0.012275</td><td class="">−0.011848</td></tr><tr><td class="">−0.014439</td><td class="">−0.014979</td><td class="">−0.015439</td><td class="">−0.015876</td><td class="">−0.015821</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đầu ra M09 · E/250 RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(86,95,109)"></span>R 86<br>G 95<br>B 109</td><td class=""><span class="sw" style="background:rgb(85,95,111)"></span>R 85<br>G 95<br>B 111</td><td class=""><span class="sw" style="background:rgb(81,94,109)"></span>R 81<br>G 94<br>B 109</td><td class=""><span class="sw" style="background:rgb(79,93,108)"></span>R 79<br>G 93<br>B 108</td><td class=""><span class="sw" style="background:rgb(76,89,106)"></span>R 76<br>G 89<br>B 106</td></tr><tr><td class=""><span class="sw" style="background:rgb(85,96,112)"></span>R 85<br>G 96<br>B 112</td><td class=""><span class="sw" style="background:rgb(87,96,112)"></span>R 87<br>G 96<br>B 112</td><td class=""><span class="sw" style="background:rgb(83,96,112)"></span>R 83<br>G 96<br>B 112</td><td class=""><span class="sw" style="background:rgb(81,93,110)"></span>R 81<br>G 93<br>B 110</td><td class=""><span class="sw" style="background:rgb(77,93,109)"></span>R 77<br>G 93<br>B 109</td></tr><tr><td class=""><span class="sw" style="background:rgb(83,95,108)"></span>R 83<br>G 95<br>B 108</td><td class=""><span class="sw" style="background:rgb(83,93,109)"></span>R 83<br>G 93<br>B 109</td><td class="ctr"><span class="sw" style="background:rgb(79,92,108)"></span>R 79<br>G 92<br>B 108</td><td class=""><span class="sw" style="background:rgb(76,89,106)"></span>R 76<br>G 89<br>B 106</td><td class=""><span class="sw" style="background:rgb(72,87,102)"></span>R 72<br>G 87<br>B 102</td></tr><tr><td class=""><span class="sw" style="background:rgb(76,88,105)"></span>R 76<br>G 88<br>B 105</td><td class=""><span class="sw" style="background:rgb(75,87,104)"></span>R 75<br>G 87<br>B 104</td><td class=""><span class="sw" style="background:rgb(73,87,105)"></span>R 73<br>G 87<br>B 105</td><td class=""><span class="sw" style="background:rgb(73,87,103)"></span>R 73<br>G 87<br>B 103</td><td class=""><span class="sw" style="background:rgb(66,81,97)"></span>R 66<br>G 81<br>B 97</td></tr><tr><td class=""><span class="sw" style="background:rgb(63,66,92)"></span>R 63<br>G 66<br>B 92</td><td class=""><span class="sw" style="background:rgb(65,70,93)"></span>R 65<br>G 70<br>B 93</td><td class=""><span class="sw" style="background:rgb(64,73,98)"></span>R 64<br>G 73<br>B 98</td><td class=""><span class="sw" style="background:rgb(68,76,95)"></span>R 68<br>G 76<br>B 95</td><td class=""><span class="sw" style="background:rgb(66,75,97)"></span>R 66<br>G 75<br>B 97</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Đối chiếu · Ground Truth RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(80,109,128)"></span>R 80<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,109,128)"></span>R 78<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(77,109,129)"></span>R 77<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,109,129)"></span>R 75<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,109,129)"></span>R 74<br>G 109<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,105,128)"></span>R 80<br>G 105<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,105,129)"></span>R 78<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,105,129)"></span>R 77<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,105,129)"></span>R 75<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,105,129)"></span>R 74<br>G 105<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,102,129)"></span>R 80<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,102,129)"></span>R 78<br>G 102<br>B 129</td><td class="ctr"><span class="sw" style="background:rgb(77,102,129)"></span>R 77<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,102,129)"></span>R 75<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,102,129)"></span>R 74<br>G 102<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,98,129)"></span>R 80<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,98,129)"></span>R 78<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,98,129)"></span>R 77<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,98,129)"></span>R 75<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,98,130)"></span>R 74<br>G 98<br>B 130</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,94,129)"></span>R 80<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,94,129)"></span>R 78<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,94,130)"></span>R 77<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(75,94,130)"></span>R 75<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(74,94,130)"></span>R 74<br>G 94<br>B 130</td></tr></table></div>
+  </div>
+</section>
+
+<!-- ==================== P7: METRICS & Z-REFERENCE ==================== -->
+<section class="step-sec" id="p7">
+  <div class="step-kicker">P7 · RS-7.1 · ĐÁNH GIÁ ĐỊNH LƯỢNG &amp; Z-REFERENCE</div>
+  <h2>Cách tính MLI, CI, Entropy, AG (Ma trận sai phân 4×4 từ ảnh 5×5) và Chuẩn hóa Z-Reference</h2>
+  <div class="formula">
+    <b>MLI</b> = mean(L) &nbsp;|&nbsp; <b>CI</b> = std(L, ddof=0) &nbsp;|&nbsp; <b>Entropy</b> = −∑ p<sub>b</sub>·log<sub>2</sub>(p<sub>b</sub>)<br/>
+    <b>AG</b> = mean( √(dx² + dy²) ) &nbsp;<i>với dx = L[:-1, 1:] − L[:-1, :-1], dy = L[1:, :-1] − L[:-1, :-1] (KHÔNG chia √2)</i><br/>
+    <b>Z-Reference</b> = <span class="frac"><span class="n">1</span><span class="d">4</span></span> ∑<sub>k∈&#123;MLI,CI,E,AG&#125;</sub> <span class="frac"><span class="n">m<sub>k</sub> − μ<sub>k</sub></span><span class="d">σ<sub>k</sub></span></span>
+  </div>
+
+  <div class="sub-box">
+    <b>Minh họa bước tính AG trên đúng mảnh 5×5 của M05 SAME_D (tạo ma trận sai phân 4×4 = 16 cặp):</b><br/>
+    • Tại ô (1, 1): dx = 0.7343 − 0.7049 = <code>+0.0294</code>, dy = 0.6215 − 0.7049 = <code>-0.0835</code> → √(dx²+dy²) = <b>0.088503</b>.<br/>
+    • Trung bình 16 ô ma trận √(dx²+dy²) trên mảnh 5×5 này = <b>0.250787</b>.<br/>
+    <b>Minh họa thay số Z-Reference trên toàn ảnh Offline Demo Sample scene_01 của M05 SAME_D:</b><br/>
+    • MLI = 0.557038 → z<sub>MLI</sub> = (0.557038 − 0.253460) / 0.046519 = <b>6.5317</b><br/>
+    • CI = 0.270503 → z<sub>CI</sub> = (0.270503 − 0.148700) / 0.045692 = <b>2.6756</b><br/>
+    • Entropy = 7.570728 → z<sub>E</sub> = (7.570728 − 6.679200) / 0.331280 = <b>2.6984</b><br/>
+    • AG = 0.155689 → z<sub>AG</sub> = (0.155689 − 0.058780) / 0.032478 = <b>2.9848</b><br/>
+    • <b>Z-Reference (Offline Demo Sample scene_01, M05)</b> = (6.5317 + 2.6756 + 2.6984 + 2.9848) / 4 = <b>3.722622</b>
+  </div>
+
+  <div class="mats-row">
+    <div class="tbl-block"><div class="tbl-cap">Ma trận L của M05 (5×5)</div><table class="mat"><tr><td class="">0.704923</td><td class="">0.734341</td><td class="">0.618616</td><td class="">0.518025</td><td class="">0.265906</td></tr><tr><td class="">0.621452</td><td class="">0.700776</td><td class="">0.713006</td><td class="">0.597812</td><td class="">0.520126</td></tr><tr><td class="">0.756648</td><td class="">0.590557</td><td class="ctr">0.534798</td><td class="">0.414735</td><td class="">0.281145</td></tr><tr><td class="">0.535876</td><td class="">0.406523</td><td class="">0.406151</td><td class="">0.434041</td><td class="">0.048008</td></tr><tr><td class="">0.000198</td><td class="">0.000198</td><td class="">0.000198</td><td class="">0.002950</td><td class="">0.002554</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Sai phân ngang dx (4×4)</div><table class="mat"><tr><td class="">+0.029418</td><td class="">−0.115725</td><td class="">−0.100591</td><td class="">−0.252119</td></tr><tr><td class="">+0.079325</td><td class="">+0.012229</td><td class="">−0.115194</td><td class="">−0.077686</td></tr><tr><td class="">−0.166091</td><td class="">−0.055758</td><td class="">−0.120063</td><td class="">−0.133591</td></tr><tr><td class="">−0.129353</td><td class="">−0.000372</td><td class="">+0.027890</td><td class="">−0.386033</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Sai phân dọc dy (4×4)</div><table class="mat"><tr><td class="">−0.083471</td><td class="">−0.033564</td><td class="">+0.094390</td><td class="">+0.079787</td></tr><tr><td class="">+0.135196</td><td class="">−0.110220</td><td class="">−0.178207</td><td class="">−0.183076</td></tr><tr><td class="">−0.220771</td><td class="">−0.184034</td><td class="">−0.128647</td><td class="">+0.019305</td></tr><tr><td class="">−0.535678</td><td class="">−0.406325</td><td class="">−0.405953</td><td class="">−0.431090</td></tr></table></div>
+    <div class="tbl-block"><div class="tbl-cap">Độ lớn √(dx² + dy²) (4×4)</div><table class="mat"><tr><td class="">0.088503</td><td class="">0.120494</td><td class="">0.137942</td><td class="">0.264443</td></tr><tr><td class="">0.156749</td><td class="">0.110896</td><td class="">0.212197</td><td class="">0.198877</td></tr><tr><td class="">0.276272</td><td class="">0.192295</td><td class="">0.175970</td><td class="">0.134978</td></tr><tr><td class="">0.551075</td><td class="">0.406325</td><td class="">0.406910</td><td class="">0.578671</td></tr></table></div>
+  </div>
+
+  <table class="summary">
+    <thead>
+      <tr><th>Phương pháp (trên toàn ảnh Offline Demo Sample scene_01)</th><th class="r">MLI ↑</th><th class="r">CI ↑</th><th class="r">Entropy ↑</th><th class="r">AG ↑</th><th class="r">Z-Ref ↑</th><th class="r">PSNR ↑</th><th class="r">SSIM ↑</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>M01 · Retinexformer V4</b></td><td class="r">0.5610</td><td class="r">0.1853</td><td class="r">7.4256</td><td class="r">0.0316</td><td class="r">2.2106</td><td class="r">18.74</td><td class="r">0.8235</td></tr>
+      <tr><td><b>M02 · V4 → SAME D04</b></td><td class="r">0.5577</td><td class="r">0.2595</td><td class="r">7.6537</td><td class="r">0.1283</td><td class="r">3.5173</td><td class="r">14.95</td><td class="r">0.4332</td></tr>
+      <tr><td><b>M04 · SAME_F (Balanced)</b></td><td class="r">0.5554</td><td class="r">0.2582</td><td class="r">7.6704</td><td class="r">0.1353</td><td class="r">3.5648</td><td class="r">14.97</td><td class="r">0.3948</td></tr>
+      <tr class="hl"><td><b>M05 · SAME_D (Competition)</b></td><td class="r">0.5570</td><td class="r">0.2705</td><td class="r">7.5707</td><td class="r">0.1557</td><td class="r">3.7226</td><td class="r">14.08</td><td class="r">0.3625</td></tr>
+      <tr><td><b>M09 · E/250 (Restoration)</b></td><td class="r">0.5287</td><td class="r">0.1709</td><td class="r">7.3530</td><td class="r">0.0317</td><td class="r">1.9033</td><td class="r"><b>18.46</b></td><td class="r"><b>0.8184</b></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== P8: INTERACTIVE 25-CELL TRACE ==================== -->
+<section class="step-sec" id="p8">
+  <div class="step-kicker">KIỂM TRA TỪNG ĐIỂM ẢNH (TƯƠNG TÁC 25 Ô)</div>
+  <h2>Bấm vào bất kỳ ô nào trong 25 ô 5×5 để theo dõi toàn bộ hành trình từ Low → V4 → M02 / M05 / M09</h2>
+  <p style="font-size:13.5px; color:var(--muted); margin-bottom:10px">Mặc định chọn ô giữa <b>(3, 3)</b>. Khi giảng viên hỏi bất kỳ vị trí nào trong bảng 5×5, chỉ cần bấm vào ô tương ứng để hiện đầy đủ giá trị qua mọi bước.</p>
+  <div style="display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start">
+    <div>
+      <div class="tbl-cap">Chọn vị trí ô (hàng, cột):</div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+    <div id="cellReport" style="flex:1; min-width:300px"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+const D = {"cx": 88, "cy": 155, "low": [[[9, 11, 13], [7, 13, 13], [9, 11, 13], [6, 12, 13], [3, 8, 10]], [[5, 10, 14], [9, 13, 14], [9, 10, 17], [8, 12, 11], [6, 10, 14]], [[8, 14, 13], [6, 10, 12], [4, 10, 14], [7, 8, 13], [4, 9, 12]], [[9, 11, 16], [6, 9, 17], [5, 11, 13], [6, 11, 15], [4, 9, 7]], [[8, 6, 13], [6, 8, 17], [5, 8, 14], [7, 9, 13], [12, 8, 14]]], "v4": [[[89, 98, 112], [88, 98, 114], [84, 97, 112], [82, 96, 111], [79, 92, 109]], [[88, 99, 115], [90, 99, 115], [86, 99, 115], [84, 96, 113], [80, 96, 112]], [[86, 98, 111], [86, 96, 112], [82, 95, 111], [79, 92, 109], [75, 90, 105]], [[79, 91, 108], [78, 90, 107], [76, 90, 108], [76, 90, 106], [69, 84, 100]], [[67, 70, 96], [69, 74, 97], [68, 77, 102], [72, 80, 99], [70, 79, 101]]], "L": [[0.412618, 0.412553, 0.405792, 0.400927, 0.385865], [0.415885, 0.417434, 0.414371, 0.403159, 0.399829], [0.409946, 0.404326, 0.397912, 0.385865, 0.375315], [0.382465, 0.378303, 0.377186, 0.376426, 0.350544], [0.304433, 0.318651, 0.329098, 0.340154, 0.336334]], "S": [[0.452702, 0.460231, 0.44192, 0.405583, 0.380546], [0.398857, 0.406138, 0.410132, 0.401046, 0.39711], [0.492879, 0.487895, 0.478073, 0.462968, 0.454612], [0.598567, 0.586517, 0.563493, 0.537596, 0.520732], [0.700435, 0.698049, 0.691552, 0.683644, 0.677791]], "Lc": [[0.496289, 0.491579, 0.459251, 0.440494, 0.387342], [0.510468, 0.509241, 0.503487, 0.461101, 0.442229], [0.509679, 0.480275, 0.447904, 0.403426, 0.37873], [0.425839, 0.397691, 0.391212, 0.387848, 0.30457], [0.169503, 0.198109, 0.23275, 0.273758, 0.254206]], "dC": [[0.083671, 0.079026, 0.053459, 0.039568, 0.001477], [0.094582, 0.091807, 0.089117, 0.057942, 0.0424], [0.099733, 0.07595, 0.049992, 0.017561, 0.003415], [0.043374, 0.019388, 0.014025, 0.011421, -0.045974], [-0.13493, -0.120543, -0.096347, -0.066396, -0.082128]], "dD": [[0.096142, 0.121173, 0.054367, 0.01656, -0.102883], [0.094053, 0.114037, 0.127121, 0.05139, 0.023721], [0.147919, 0.080465, 0.030312, -0.022622, -0.091685], [0.031746, -0.051135, -0.062829, -0.046921, -0.296754], [-0.980502, -0.873352, -0.781699, -0.639159, -0.710057]], "Lout": [[0.602862, 0.620731, 0.529869, 0.47514, 0.305211], [0.613792, 0.630248, 0.636251, 0.528725, 0.483822], [0.658339, 0.573775, 0.495719, 0.399638, 0.307139], [0.475462, 0.365488, 0.347457, 0.359877, 0.098202], [0.000591, 0.001736, 0.004206, 0.013275, 0.007748]], "m02": [[[137, 146, 161], [140, 151, 168], [115, 128, 144], [100, 114, 130], [60, 73, 89]], [[138, 149, 166], [144, 153, 170], [142, 155, 173], [115, 127, 145], [101, 117, 133]], [[149, 161, 176], [128, 138, 156], [106, 119, 136], [82, 95, 112], [59, 74, 88]], [[102, 114, 131], [75, 87, 104], [69, 83, 101], [72, 86, 102], [12, 29, 42]], [[0, 0, 3], [0, 0, 4], [0, 1, 7], [0, 5, 18], [0, 3, 12]]], "m04": [[[134, 143, 158], [137, 148, 165], [112, 125, 141], [98, 112, 127], [62, 75, 92]], [[135, 146, 163], [141, 150, 167], [139, 152, 170], [112, 125, 142], [98, 114, 131]], [[145, 158, 172], [125, 136, 153], [104, 117, 133], [84, 97, 114], [61, 76, 91]], [[100, 112, 129], [74, 86, 103], [68, 82, 100], [71, 85, 101], [14, 30, 44]], [[0, 0, 3], [0, 1, 5], [0, 2, 9], [0, 5, 19], [0, 3, 13]]], "m05": [[[164, 173, 189], [171, 181, 199], [137, 151, 167], [111, 125, 141], [51, 64, 80]], [[140, 151, 169], [162, 172, 189], [162, 176, 194], [133, 145, 163], [109, 126, 143]], [[175, 188, 202], [132, 143, 160], [116, 129, 146], [86, 99, 116], [53, 68, 82]], [[117, 129, 147], [84, 97, 114], [83, 97, 115], [90, 104, 120], [0, 18, 31]], [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 1, 5], [0, 1, 3]]], "m09": [[[86, 95, 109], [85, 95, 111], [81, 94, 109], [79, 93, 108], [76, 89, 106]], [[85, 96, 112], [87, 96, 112], [83, 96, 112], [81, 93, 110], [77, 93, 109]], [[83, 95, 108], [83, 93, 109], [79, 92, 108], [76, 89, 106], [72, 87, 102]], [[76, 88, 105], [75, 87, 104], [73, 87, 105], [73, 87, 103], [66, 81, 97]], [[63, 66, 92], [65, 70, 93], [64, 73, 98], [68, 76, 95], [66, 75, 97]]], "gt": [[[80, 109, 128], [78, 109, 128], [77, 109, 129], [75, 109, 129], [74, 109, 129]], [[80, 105, 128], [78, 105, 129], [77, 105, 129], [75, 105, 129], [74, 105, 129]], [[80, 102, 129], [78, 102, 129], [77, 102, 129], [75, 102, 129], [74, 102, 129]], [[80, 98, 129], [78, 98, 129], [77, 98, 129], [75, 98, 129], [74, 98, 130]], [[80, 94, 129], [78, 94, 129], [77, 94, 130], [75, 94, 130], [74, 94, 130]]], "f_corr": [[-0.013233000412583351, -0.013007000088691711, -0.012780999764800072, -0.012639000080525875, -0.01268099993467331], [-0.013279000297188759, -0.013063999824225903, -0.012817000038921833, -0.012361999601125717, -0.012338999658823013], [-0.01258699968457222, -0.012523000128567219, -0.012214000336825848, -0.011909999884665012, -0.01164500042796135], [-0.012377000413835049, -0.012431999668478966, -0.012343999929726124, -0.012275000102818012, -0.01184799987822771], [-0.014438999816775322, -0.014979000203311443, -0.015438999980688095, -0.015876000747084618, -0.015821000561118126]], "ana_d": [[0.0068430001847445965, 0.0077749998308718204, 0.005384999793022871, 0.003215000033378601, -0.004422999918460846], [0.0, 0.008165000006556511, 0.008077999576926231, 0.004302999936044216, 0.0], [0.008108999580144882, 0.0, 0.0, -0.00013899999612476677, -0.004437999799847603], [0.0008329999982379377, -0.001598999951966107, -0.0022060000337660313, -0.00216299993917346, -0.013799999840557575], [-0.017999999225139618, -0.017999999225139618, -0.017999999225139618, -0.017999999225139618, -0.017999999225139618]], "ana_t": [[-0.004461999982595444, -0.004515000153332949, -0.005102999974042177, -0.005549000110477209, -0.006802000105381012], [-0.004077000077813864, -0.004002999980002642, -0.004298999905586243, -0.005245000123977661, -0.005576999858021736], [-0.004404999781399965, -0.004896000027656555, -0.005456000100821257, -0.006467999890446663, -0.007368000224232674], [-0.006432000081986189, -0.0068060001358389854, -0.006945000030100346, -0.007062999997287989, -0.009176000021398067], [-0.012480000033974648, -0.011389000341296196, -0.010604999959468842, -0.009781000204384327, -0.01014699973165989]]};
+function buildPicker() {
+  const g = document.getElementById('pickerGrid');
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const b = document.createElement('button');
+      b.className = 'picker-btn' + (r===2 && c===2 ? ' active' : '');
+      b.textContent = `(${r+1},${c+1})`;
+      b.onclick = () => {
+        document.querySelectorAll('.picker-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        showCell(r, c);
+      };
+      g.appendChild(b);
+    }
+  }
+  showCell(2, 2);
+}
+function rgbTag(arr) {
+  return `<span class="sw" style="background:rgb(${arr[0]},${arr[1]},${arr[2]})"></span>(${arr[0]}, ${arr[1]}, ${arr[2]})`;
+}
+function showCell(r, c) {
+  document.getElementById('cellReport').innerHTML = `
+    <table class="summary">
+      <thead><tr><th>Bước / Pipeline tại ô (${r+1}, ${c+1})</th><th>Giá trị thực tế</th></tr></thead>
+      <tbody>
+        <tr><td><b>P0 · Đầu vào Low RGB₈</b></td><td>${rgbTag(D.low[r][c])}</td></tr>
+        <tr><td><b>P1 · Đầu ra M01 Retinexformer V4</b></td><td>${rgbTag(D.v4[r][c])}</td></tr>
+        <tr><td><b>P2 · Độ sáng CIELAB L (V4)</b></td><td><code>${D.L[r][c].toFixed(6)}</code></td></tr>
+        <tr><td><b>P3 · Cấu trúc S (SAME)</b></td><td><code>${D.S[r][c].toFixed(6)}</code></td></tr>
+        <tr><td><b>P4 · SAME D04 trung gian</b></td><td>L_c = <code>${D.Lc[r][c].toFixed(6)}</code> | Δ_C = <code>${D.dC[r][c].toFixed(6)}</code> | Δ_D = <code>${D.dD[r][c].toFixed(6)}</code> | L_out = <code>${D.Lout[r][c].toFixed(6)}</code></td></tr>
+        <tr><td><b>P4 · Kết quả M02 (V4 → SAME D04)</b></td><td>${rgbTag(D.m02[r][c])}</td></tr>
+        <tr><td><b>P5 · V6 Analytical (M05 Δ_d / Δ_t)</b></td><td>Δ_d = <code>${D.ana_d[r][c].toFixed(6)}</code> | Δ_t = <code>${D.ana_t[r][c].toFixed(6)}</code></td></tr>
+        <tr><td><b>P5 · Kết quả M04 (SAME_F — Balanced)</b></td><td>${rgbTag(D.m04[r][c])}</td></tr>
+        <tr class="hl"><td><b>P5 · Kết quả M05 (SAME_D — Competition)</b></td><td>${rgbTag(D.m05[r][c])}</td></tr>
+        <tr><td><b>P6 · Kết quả M09 (E/250 — Restoration)</b></td><td>${rgbTag(D.m09[r][c])} (correction = <code>${D.f_corr[r][c].toFixed(6)}</code>)</td></tr>
+        <tr><td><b>Tham chiếu Ground Truth (GT)</b></td><td>${rgbTag(D.gt[r][c])}</td></tr>
+      </tbody>
+    </table>`;
+}
+buildPicker();
+</script>
+</body>
+</html>
