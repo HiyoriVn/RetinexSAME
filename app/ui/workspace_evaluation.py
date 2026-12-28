@@ -44,10 +44,10 @@ class EvaluationWorkspace(QWidget):
         layout.setSpacing(8)
 
         self.lbl_z_note = QLabel(
-            "Lưu ý khoa học: Bộ chỉ số không tham chiếu (MLI, CI, Entropy, AG) sử dụng kênh CIE Lab L* "
-            "từ skimage.color.rgb2lab trên ảnh RGB [0,1] (L*/100), CI dùng độ lệch chuẩn tổng thể (ddof=0), "
-            "AG dùng sai phân góc trên-trái. Không khẳng định tương đương tuyệt đối với bộ chấm Kaggle cho đến khi "
-            "nạp competition_metrics.py và chạy kiểm thử hồi quy số học. PSNR/SSIM/MAE/MSE chỉ hiển thị khi có Ground Truth."
+            "Bộ đánh giá chuẩn hóa competition_metrics.py: MLI, CI (ddof=0), Entropy (256-bin), AG = mean(sqrt(dx²+dy²)) "
+            "trên kênh CIELAB L*/100 (skimage.color.rgb2lab, RGB uint8/255). Z-Reference là trung bình 4 chỉ số chuẩn hóa "
+            "theo ma trận tham chiếu cố định 5×4 (chưa xác nhận là leaderboard chính thức). "
+            "PSNR/SSIM/MAE/MSE chỉ tính khi có Ground Truth (không có GT → hiển thị N/A)."
         )
         self.lbl_z_note.setObjectName("InfoBanner")
         self.lbl_z_note.setWordWrap(True)
@@ -97,7 +97,7 @@ class EvaluationWorkspace(QWidget):
     @staticmethod
     def _fmt(val: Optional[float], suffix: str = "") -> str:
         if val is None:
-            return "—"
+            return "N/A"
         if math.isinf(val):
             return f"∞{suffix}"
         return f"{val:.6f}{suffix}"

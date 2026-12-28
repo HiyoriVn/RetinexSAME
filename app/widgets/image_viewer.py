@@ -16,12 +16,12 @@ from core.image_io import float32_to_uint8
 def numpy_to_qpixmap(image: np.ndarray) -> QPixmap:
     """Convert RGB uint8/float32 or 2D grayscale array to QPixmap."""
     if image.ndim == 2:
-        arr = float32_to_uint8(image) if image.dtype != np.uint8 else np.ascontiguousarray(image)
+        arr = np.ascontiguousarray(float32_to_uint8(image) if image.dtype != np.uint8 else image, dtype=np.uint8)
         h, w = arr.shape
         qimg = QImage(arr.data, w, h, w, QImage.Format.Format_Grayscale8).copy()
         return QPixmap.fromImage(qimg)
 
-    arr = float32_to_uint8(image) if image.dtype != np.uint8 else np.ascontiguousarray(image)
+    arr = np.ascontiguousarray(float32_to_uint8(image) if image.dtype != np.uint8 else image, dtype=np.uint8)
     h, w, c = arr.shape
     if c != 3:
         raise ValueError(f"Expected 3 channels, got {c}")

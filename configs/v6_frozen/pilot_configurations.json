@@ -1,0 +1,74 @@
+{
+  "pilots": {
+    "D": {
+      "gate_bias": -4.0,
+      "gate_init": 0.01798620996209156,
+      "tone_bound": 0.04,
+      "iterations": 500,
+      "evaluate": [
+        250,
+        500
+      ],
+      "weights": {
+        "rec": 1.0,
+        "ssim": 0.15,
+        "grad": 2.0,
+        "hf": 2.0,
+        "flat": 3.0,
+        "partial_score": 0.03867767913295622
+      },
+      "batch": 8,
+      "patch": 128,
+      "halo": 12,
+      "seed": 42,
+      "device": "cuda:0",
+      "lr": 0.0003,
+      "lr_schedule": "constant",
+      "adamw_weight_decay": 0.0001,
+      "grad_clip": 1.0,
+      "precision": "FP32",
+      "image_schedule": "same as A/B/C",
+      "full_downsample_every": 25,
+      "frozen_v4": true,
+      "partial_score": "pre-SAME only",
+      "model_params": 26642,
+      "initial_shared_sha256": "a85928fa2a8baacfb859e3b53d75072cf286b4dc20a3de78c1d81b3bec33daae"
+    },
+    "E": {
+      "gate_bias": -2.197224577336219,
+      "gate_init": 0.1,
+      "tone_bound": 0.08,
+      "iterations": 500,
+      "evaluate": [
+        250,
+        500
+      ],
+      "weights": {
+        "rec": 1.0,
+        "ssim": 0.15,
+        "grad": 2.0,
+        "hf": 2.0,
+        "flat": 3.0,
+        "partial_score": 0.03867767913295622
+      },
+      "batch": 8,
+      "patch": 128,
+      "halo": 12,
+      "seed": 42,
+      "device": "cuda:0",
+      "lr": 0.0003,
+      "lr_schedule": "constant",
+      "adamw_weight_decay": 0.0001,
+      "grad_clip": 1.0,
+      "precision": "FP32",
+      "image_schedule": "same as A/B/C",
+      "full_downsample_every": 25,
+      "frozen_v4": true,
+      "partial_score": "pre-SAME only",
+      "model_params": 26642,
+      "initial_shared_sha256": "a85928fa2a8baacfb859e3b53d75072cf286b4dc20a3de78c1d81b3bec33daae"
+    }
+  },
+  "F_skipped": true,
+  "F_screen": "fixed_capacity_decision.json"
+}

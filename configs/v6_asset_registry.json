@@ -1,0 +1,62 @@
+{
+  "V4_best_z.pth": {
+    "size": 6478539,
+    "sha256": "fdd3c73bca95bd092cb1c9798eae9addf30e26cc6c7bc4774a829fd6224b29fe"
+  },
+  "B_iter_500.pt": {
+    "size": 110581,
+    "sha256": "6c533a0e3c54704affa231a65bee78b6c6c03abc279345a49e88cf4c35247359"
+  },
+  "C_iter_500.pt": {
+    "size": 110581,
+    "sha256": "46b3b7d9fbbeec2495214ed032ef5a95f0ff951e9fc77e803adb09cbcb7c4df0"
+  },
+  "D_iter_500.pt": {
+    "size": 110581,
+    "sha256": "decd0a10bd576b6156bc986021210db2b452a3c4bb094cbeda6469b8731d4cb1"
+  },
+  "E_iter_250.pt": {
+    "size": 110581,
+    "sha256": "5fc5ee88ffa3ad50a10074beecf2dc3b05c852ca556505de83a330ba4e0b4a35"
+  },
+  "V4_pilot.json": {
+    "size": 805,
+    "sha256": "3f39ed3f44644f280de80e708d6e7b17d76f927c7f26af0424f49d7c6d5750b6"
+  },
+  "D04_config.json": {
+    "size": 347,
+    "sha256": "1c6d6e111270c6af5a1484cc5aeb0b02054a3893505e1e24462f80cbb25e78c9"
+  },
+  "pilot_configurations.json": {
+    "size": 1829,
+    "sha256": "0daaa8e314a74c6c7803fc472c6b03d9ab7f7d5fa7203f85ca7bd4fc9d83c68b"
+  },
+  "competition_metrics.py": {
+    "size": 1546,
+    "sha256": "55ec90a3315fe65a2e974ff09952bef922fcb80563be925c53afe457c561d420"
+  },
+  "same_v21.py": {
+    "size": 3206,
+    "sha256": "8d17f169f8aa59359957c8cd5930b81d4ec2f26521ddf1eea864156941dd3990"
+  },
+  "same_enhancement.py": {
+    "size": 8768,
+    "sha256": "834081471b68c924c158da0cbeae958034579f6d74c237ba876f18a9c80d00ea"
+  },
+  "amm_enhancement.py": {
+    "size": 10039,
+    "sha256": "92ab27448120dc744a03385df825171c47a24e7ca8692689c407f99fa9747031"
+  },
+  "v6_analytical.py": {
+    "size": 23032,
+    "sha256": "38137d72996eba2040e6bbeb20e935b745cdd030c063648b0b4d472e082ee10c"
+  },
+  "v6_learnable_fusion.py": {
+    "size": 2653,
+    "sha256": "0d60fe6ba856ef4ca9c128bbc4f81171d522d527d193f82f93354804bd03f5ea"
+  },
+  "capacity_fusion.py": {
+    "size": 717,
+    "sha256": "98eff3fcd5747bf4e543782f8e16383185b3989164265bead15ece52462f1ce5"
+  }
+}

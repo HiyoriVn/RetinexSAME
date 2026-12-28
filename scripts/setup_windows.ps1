@@ -1,7 +1,10 @@
 # Windows 10/11 Environment Setup Script for Low-Light Image Enhancement Studio
 $ErrorActionPreference = "Stop"
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8:replace"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
-Write-Host "=== Low-Light Image Enhancement Studio — Windows Setup ===" -ForegroundColor Cyan
+Write-Host "=== Low-Light Image Enhancement Studio - Windows Setup ===" -ForegroundColor Cyan
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot

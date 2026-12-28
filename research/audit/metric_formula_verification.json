@@ -1,0 +1,88 @@
+{
+  "reference_matrix": [
+    [
+      0.3317,
+      0.1963,
+      7.2184,
+      0.1052
+    ],
+    [
+      0.2259,
+      0.2085,
+      6.8703,
+      0.0793
+    ],
+    [
+      0.2425,
+      0.1192,
+      6.5764,
+      0.024
+    ],
+    [
+      0.1948,
+      0.1273,
+      6.4399,
+      0.0647
+    ],
+    [
+      0.2724,
+      0.0922,
+      6.291,
+      0.0207
+    ]
+  ],
+  "MU": [
+    0.25346,
+    0.1487,
+    6.6792,
+    0.05878
+  ],
+  "SIGMA_ddof0": [
+    0.04647771939327488,
+    0.04552419137118198,
+    0.33038989693996396,
+    0.03246742367358396
+  ],
+  "max_abs_diff_Z_vs_FINAL_RESULTS": 4.440892098500626e-16,
+  "max_abs_diff_PSNR_vs_FINAL_RESULTS": 3.552713678800501e-15,
+  "max_abs_diff_SSIM_vs_FINAL_RESULTS": 2.220446049250313e-16,
+  "max_Z_linearity_diff": 4.440892098500626e-15,
+  "M05_vs_M02_paired": {
+    "wins_out_of_100": 100,
+    "mean_delta_Z": 0.2518808246698114,
+    "bootstrap_95_CI_delta_Z_10k_seed42": [
+      0.2403119426075801,
+      0.26414811194593396
+    ],
+    "mean_delta_PSNR": -0.5023895085928799,
+    "mean_delta_SSIM": -0.0652510630405759
+  },
+  "pareto_front_Z_PSNR": [
+    "M09",
+    "M06",
+    "M01",
+    "M03",
+    "M10",
+    "M08",
+    "M07",
+    "M04",
+    "M05"
+  ],
+  "pareto_front_Z_SSIM": [
+    "M09",
+    "M06",
+    "M01",
+    "M03",
+    "M02",
+    "M04",
+    "M05"
+  ],
+  "validation_selected_best_Z": {
+    "id": "M05",
+    "method": "SAME_D",
+    "val_Z": "3.37212",
+    "val_PSNR": "14.304",
+    "val_SSIM": "0.40309"
+  },
+  "official_scoring_status": "OFFICIAL SCORING NOT VERIFIED"
+}

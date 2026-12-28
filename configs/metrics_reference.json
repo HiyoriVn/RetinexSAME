@@ -1,7 +1,15 @@
 {
-  "label": "Z-Reference (Fixed-Reference Research Score — Unconfirmed Official Competition Stats)",
+  "label": "Z-Reference (Fixed-Reference Research Score — Unconfirmed Official Leaderboard)",
   "is_official_confirmed": false,
-  "notes": "Z-Reference uses configurable fixed reference mean/std statistics for MLI, CI, Entropy, and AG. Set custom reference statistics once official competition normalization parameters are confirmed. Never confuse Z-Reference with official leaderboard Z unless confirmed.",
+  "notes": "Canonical fixed 5x4 reference matrix from V6 Final Benchmark. Z-Reference is the mean of the 4 standardized metrics in order [MLI, CI, Entropy, AG] using ddof=0. Never recompute MU/SIGMA on user images or test sets.",
+  "metric_order": ["MLI", "CI", "Entropy", "AG"],
+  "reference_matrix": [
+    [0.3317, 0.1963, 7.2184, 0.1052],
+    [0.2259, 0.2085, 6.8703, 0.0793],
+    [0.2425, 0.1192, 6.5764, 0.0240],
+    [0.1948, 0.1273, 6.4399, 0.0647],
+    [0.2724, 0.0922, 6.2910, 0.0207]
+  ],
   "weights": {
     "MLI": 0.25,
     "CI": 0.25,
@@ -10,48 +18,20 @@
   },
   "reference_stats": {
     "MLI": {
-      "mean": 0.45,
-      "std": 0.12
+      "mean": 0.25346,
+      "std": 0.04651935511160919
     },
     "CI": {
-      "mean": 0.20,
-      "std": 0.06
+      "mean": 0.1487,
+      "std": 0.0456920562023641
     },
     "Entropy": {
-      "mean": 7.00,
-      "std": 0.50
+      "mean": 6.6792,
+      "std": 0.33128016541893963
     },
     "AG": {
-      "mean": 0.05,
-      "std": 0.02
-    }
-  },
-  "historical_reference_results": {
-    "val_69": {
-      "method": "V4 + SAME D04",
-      "split": "validation",
-      "num_images": 69,
-      "MLI": 0.546478,
-      "CI": 0.266815,
-      "Entropy": 7.678695,
-      "AG": 0.085866,
-      "PSNR": 14.834875,
-      "SSIM": 0.476608,
-      "Z_Reference": 3.189626,
-      "source": "Historical research record (project brief)"
-    },
-    "test_100": {
-      "method": "V4 + SAME D04",
-      "split": "test",
-      "num_images": 100,
-      "MLI": 0.550856,
-      "CI": 0.274464,
-      "Entropy": 7.682852,
-      "AG": 0.139240,
-      "PSNR": 12.558703,
-      "SSIM": 0.410407,
-      "Z_Reference": 3.669304,
-      "source": "Historical research record (project brief)"
+      "mean": 0.05878,
+      "std": 0.032477770859466325
     }
   }
 }

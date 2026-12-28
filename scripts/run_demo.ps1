@@ -1,5 +1,8 @@
 # Launch Low-Light Image Enhancement Studio in Demo Mode on Windows
 $ErrorActionPreference = "Stop"
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8:replace"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
