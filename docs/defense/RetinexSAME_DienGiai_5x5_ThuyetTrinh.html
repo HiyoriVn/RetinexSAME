@@ -15,36 +15,82 @@
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     background: var(--bg); color: var(--ink); line-height: 1.62;
   }
-  .page { max-width: 1120px; margin: 0 auto; padding: 24px 20px 80px; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 18px 20px 64px; }
 
-  /* Top title banner */
+  /* Clean single-row horizontal navigation bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: #ffffff; border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 4px rgba(15,23,42,.04);
+  }
+  .topbar-inner {
+    max-width: 1120px; margin: 0 auto; padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .nav-tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 2px;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    appearance: none; background: transparent; border: none;
+    border-bottom: 2.5px solid transparent;
+    padding: 13px 11px; font-size: 13px; font-weight: 600; color: #475569;
+    white-space: nowrap; cursor: pointer; transition: color .15s, border-color .15s;
+  }
+  .nav-btn:hover { color: var(--accent); }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+  .nav-all {
+    appearance: none; background: #f8fafc; border: 1px solid var(--line);
+    border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    color: #475569; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+  .nav-all:hover { border-color: #93c5fd; color: var(--accent); background: #eff6ff; }
+  .nav-all.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Sub-navigation bar inside Step 2 (Retinexformer V4) */
+  .subnav {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px;
+    margin-bottom: 14px; padding-bottom: 4px;
+  }
+  .sub-btn {
+    appearance: none; background: #fff; border: 1.5px solid var(--line);
+    border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+    color: #334155; cursor: pointer; white-space: nowrap;
+  }
+  .sub-btn:hover { border-color: #93c5fd; color: var(--accent); }
+  .sub-btn.active { background: #eff6ff; border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+  /* Panels & bottom step pager */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  body.show-all .tab-panel { display: block; }
+  body.show-all .subnav, body.show-all .pager { display: none; }
+  body.show-all .v4-sub { display: block !important; }
+  .v4-sub { display: none; }
+  .v4-sub.active { display: block; }
+
+  .pager {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
+  }
+  .pager-btn {
+    appearance: none; background: #fff; border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600;
+    color: #1e293b; cursor: pointer;
+  }
+  .pager-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: #eff6ff; }
+  .pager-btn:disabled { opacity: .4; cursor: default; }
+  .pager-ind { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+  /* Top title banner (minimal, clean) */
   .hero {
-    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
-    padding: 24px 28px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.04);
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 22px; margin-bottom: 16px; box-shadow: 0 1px 6px rgba(15,23,42,.03);
   }
-  .hero-kicker { font-size: 12px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--accent); }
-  .hero h1 { font-size: 26px; font-weight: 800; color: #0f172a; margin: 4px 0 6px; }
-  .hero p { color: var(--muted); font-size: 14px; }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-  .pill {
-    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-    background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
-  }
-  .pill.teal { background: #f0fdfa; color: #115e59; border-color: #99f6e4; }
-  .pill.amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }
-
-  /* Quick sticky jump bar */
-  .toc {
-    position: sticky; top: 0; z-index: 40;
-    background: rgba(244,246,249,.95); backdrop-filter: blur(8px);
-    padding: 8px 0; margin-bottom: 16px; border-bottom: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 6px;
-  }
-  .toc a {
-    text-decoration: none; font-size: 12.5px; font-weight: 600; color: #334155;
-    background: #fff; border: 1px solid var(--line); padding: 5px 11px; border-radius: 7px;
-  }
-  .toc a:hover { background: #eff6ff; color: var(--accent); border-color: #93c5fd; }
+  .hero-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--accent); }
+  .hero h1 { font-size: 22px; font-weight: 800; color: #0f172a; margin: 3px 0 4px; }
+  .hero p { color: var(--muted); font-size: 13.5px; }
 
   /* Architecture Diagram (PAN2022 clean textbook card style) */
   .arch-card {
@@ -130,41 +176,39 @@
     background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px 16px;
     font-size: 13.5px; color: #14532d; margin-top: 14px; font-weight: 600;
   }
-  @media print { .toc { display: none; } body { background: #fff; } .step-sec, .arch-card, .hero { box-shadow: none; break-inside: avoid; } }
+  @media print { .topbar, .subnav, .pager { display: none !important; } .tab-panel, .v4-sub { display: block !important; } body { background: #fff; } .step-sec, .arch-card, .hero { box-shadow: none; break-inside: avoid; } }
 </style>
 </head>
 <body>
+
+<!-- ==================== HORIZONTAL SINGLE-ROW NAVIGATION ==================== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-btn active" data-tab="t-arch">Tổng quan</button>
+      <button class="nav-btn" data-tab="t-p0">1. Đầu vào</button>
+      <button class="nav-btn" data-tab="t-p1">2. Retinexformer V4</button>
+      <button class="nav-btn" data-tab="t-p23">3. Lab &amp; Cấu trúc</button>
+      <button class="nav-btn" data-tab="t-p4">4. SAME D04</button>
+      <button class="nav-btn" data-tab="t-p5">5. V6 Analytical</button>
+      <button class="nav-btn" data-tab="t-p6">6. V6 Fusion</button>
+      <button class="nav-btn" data-tab="t-p78">7. Metric &amp; 25 ô</button>
+    </nav>
+    <button class="nav-all" id="btnAll" title="Hiển thị toàn bộ trên một trang để in hoặc cuộn">Xem tất cả</button>
+  </div>
+</header>
+
 <div class="page">
 
 <!-- ==================== HEADER ==================== -->
 <div class="hero">
   <div class="hero-kicker">Trường Đại học Thủy Lợi • Khoa CNTT • Môn Xử lý ảnh • Lớp 66TTNT1 • Nhóm 3 • GVHD: TS. Đinh Phú Hùng</div>
   <h1>RetinexSAME V6 — Diễn giải Chi tiết Quá trình &amp; Công thức trên Ảnh Mẫu 5×5</h1>
-  <p>Tài liệu bổ trợ thuyết trình và giải thích báo cáo: theo dõi chính xác từng bước tính từ ảnh đầu vào <b>5×5×3</b> thật (trích tại tọa độ <code>x=88, y=155</code> của ảnh <b>Offline Demo Sample scene_01</b>) qua <b>Retinexformer V4</b>, <b>SAME V2.1 D04</b>, <b>V6 Analytical (M04/M05)</b>, <b>V6 Fusion CNN (M09)</b> cho đến <b>bộ chấm điểm Z-Reference</b>. Ô tô màu <b style="color:#ea580c">cam</b> luôn là ô giữa (hàng 3, cột 3).</p>
-  <div class="hero-meta">
-    <span class="pill">100% số liệu tính thật bằng Python</span>
-    <span class="pill teal">Khớp code: RetinexFormer_arch.py • same_v21.py • v6_analytical.py • capacity_fusion.py</span>
-    <span class="pill amber">Ô tâm (3,3): Low (4, 10, 14) → V4 (82, 95, 111) → M05 (116, 129, 146)</span>
-  </div>
+  <p>Theo dõi từng bước tính trên mảnh ảnh thật <b>5×5×3</b> trích tại tọa độ <code>x=88, y=155</code> của ảnh <b>Offline Demo Sample scene_01</b>. Ô tô màu <b style="color:#ea580c">cam</b> luôn là ô giữa (hàng 3, cột 3).</p>
 </div>
 
-<!-- ==================== QUICK TOC ==================== -->
-<div class="toc">
-  <a href="#s-arch">Sơ đồ tổng thể</a>
-  <a href="#p0">P0 · Đầu vào</a>
-  <a href="#p1-1">P1.1 · Estimator (Conv)</a>
-  <a href="#p1-2">P1.2 · Light-up X<sub>lu</sub></a>
-  <a href="#p1-3">P1.3 · Denoiser IG-MSA</a>
-  <a href="#p2">P2 · RGB → CIELAB L</a>
-  <a href="#p3">P3 · Cấu trúc S &amp; Nhiễu</a>
-  <a href="#p4">P4 · SAME V2.1 D04 (M02)</a>
-  <a href="#p5">P5 · V6 Analytical (M04, M05)</a>
-  <a href="#p6">P6 · V6 Fusion CNN (M09)</a>
-  <a href="#p7">P7 · Tính Metric &amp; Z-Ref</a>
-  <a href="#p8">Kiểm tra từng ô (25 ô)</a>
-</div>
-
-<!-- ==================== OVERVIEW DIAGRAM (PAN2022 STYLE) ==================== -->
+<!-- ==================== TAB 0: OVERVIEW DIAGRAM ==================== -->
+<div class="tab-panel active" id="t-arch">
 <div class="arch-card" id="s-arch">
   <h2>Kiến trúc tổng thể RetinexSAME V6 · Theo dõi phép tính từ ảnh đầu vào đến ảnh kết quả</h2>
   <div class="arch-sub">Ảnh RGB 5×5 (từ Offline Demo Sample scene_01) → Backbone Retinexformer V4 đóng băng → 3 nhánh xử lý (SAME D04 / V6 Analytical / V6 Fusion CNN) → Đánh giá định lượng</div>
@@ -222,8 +266,10 @@
     Ô giữa (3, 3) của ảnh mẫu: &nbsp;Low (4, 10, 14) &nbsp;→&nbsp; V4 (82, 95, 111) &nbsp;→&nbsp; M02 D04 (106, 119, 136) &nbsp;→&nbsp; M05 SAME_D (116, 129, 146) &nbsp;|&nbsp; M09 E/250 (79, 92, 108) &nbsp;|&nbsp; GT (77, 102, 129)
   </div>
 </div>
+</div>
 
-<!-- ==================== P0: INPUT ==================== -->
+<!-- ==================== TAB 1: P0 INPUT ==================== -->
+<div class="tab-panel" id="t-p0">
 <section class="step-sec" id="p0">
   <div class="step-kicker">P0 · RS-0.1 · ĐẦU VÀO &amp; CHUẨN HÓA RGB</div>
   <h2>Đưa ảnh thiếu sáng 8-bit [0, 255] về số thực [0, 1]</h2>
@@ -242,9 +288,18 @@
     <div class="tbl-block"><div class="tbl-cap">Đầu ra · X = Low / 255 (5×5×3)</div><table class="mat rgb"><tr><td class="">R 0.0353<br>G 0.0431<br>B 0.0510</td><td class="">R 0.0275<br>G 0.0510<br>B 0.0510</td><td class="">R 0.0353<br>G 0.0431<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0471<br>B 0.0510</td><td class="">R 0.0118<br>G 0.0314<br>B 0.0392</td></tr><tr><td class="">R 0.0196<br>G 0.0392<br>B 0.0549</td><td class="">R 0.0353<br>G 0.0510<br>B 0.0549</td><td class="">R 0.0353<br>G 0.0392<br>B 0.0667</td><td class="">R 0.0314<br>G 0.0471<br>B 0.0431</td><td class="">R 0.0235<br>G 0.0392<br>B 0.0549</td></tr><tr><td class="">R 0.0314<br>G 0.0549<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0392<br>B 0.0471</td><td class="ctr">R 0.0157<br>G 0.0392<br>B 0.0549</td><td class="">R 0.0275<br>G 0.0314<br>B 0.0510</td><td class="">R 0.0157<br>G 0.0353<br>B 0.0471</td></tr><tr><td class="">R 0.0353<br>G 0.0431<br>B 0.0627</td><td class="">R 0.0235<br>G 0.0353<br>B 0.0667</td><td class="">R 0.0196<br>G 0.0431<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0431<br>B 0.0588</td><td class="">R 0.0157<br>G 0.0353<br>B 0.0275</td></tr><tr><td class="">R 0.0314<br>G 0.0235<br>B 0.0510</td><td class="">R 0.0235<br>G 0.0314<br>B 0.0667</td><td class="">R 0.0196<br>G 0.0314<br>B 0.0549</td><td class="">R 0.0275<br>G 0.0353<br>B 0.0510</td><td class="">R 0.0471<br>G 0.0314<br>B 0.0549</td></tr></table></div>
   </div>
 </section>
+</div>
+
+<!-- ==================== TAB 2: P1 RETINEXFORMER V4 (3 SUB-STEPS) ==================== -->
+<div class="tab-panel" id="t-p1">
+  <div class="subnav" id="v4Subnav">
+    <button class="sub-btn active" data-sub="p1-1">2.1 · Illumination Estimator (3 lớp Conv)</button>
+    <button class="sub-btn" data-sub="p1-2">2.2 · Nâng sáng 1 giai đoạn (X<sub>lu</sub>)</button>
+    <button class="sub-btn" data-sub="p1-3">2.3 · Denoiser U-Net &amp; IG-MSA</button>
+  </div>
 
 <!-- ==================== P1.1: ILLUMINATION ESTIMATOR ==================== -->
-<section class="step-sec" id="p1-1">
+<section class="step-sec v4-sub active" id="p1-1">
   <div class="step-kicker">P1.1 · RS-1.1 · ILLUMINATION ESTIMATOR (BÊN TRONG RETINEXFORMER V4)</div>
   <h2>3 Lớp Tích chập ước lượng Đặc trưng chiếu sáng F<sub>lu</sub> và Bản đồ sáng L̄ (10,363 tham số)</h2>
   <div class="qa-grid">
@@ -291,7 +346,7 @@
 </section>
 
 <!-- ==================== P1.2: ONE-STAGE LIGHT-UP ==================== -->
-<section class="step-sec" id="p1-2">
+<section class="step-sec v4-sub" id="p1-2">
   <div class="step-kicker">P1.2 · RS-1.2 · NÂNG SÁNG 1 GIAI ĐOẠN (ONE-STAGE RETINEX LIGHT-UP)</div>
   <h2>Áp dụng mô hình Retinex để nâng sáng trực tiếp: X<sub>lu</sub> = X ⊙ L̄ + X</h2>
   <div class="qa-grid">
@@ -324,7 +379,7 @@
 </section>
 
 <!-- ==================== P1.3: DENOISER U-NET (IG-MSA) ==================== -->
-<section class="step-sec" id="p1-3">
+<section class="step-sec v4-sub" id="p1-3">
   <div class="step-kicker">P1.3 · RS-1.3 · BỘ KHỬ NHIỄU DENOISER U-NET &amp; ATTENTION DẪN HƯỚNG ÁNH SÁNG (IG-MSA)</div>
   <h2>Loại bỏ nhiễu bị khuếch đại và sửa lệch màu bằng U-Net Transformer O(HW) (1,595,338 tham số)</h2>
   <div class="qa-grid">
@@ -378,8 +433,10 @@
     <div class="tbl-block"><div class="tbl-cap">Tham chiếu · Ground Truth (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(80,109,128)"></span>R 80<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,109,128)"></span>R 78<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(77,109,129)"></span>R 77<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,109,129)"></span>R 75<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,109,129)"></span>R 74<br>G 109<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,105,128)"></span>R 80<br>G 105<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,105,129)"></span>R 78<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,105,129)"></span>R 77<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,105,129)"></span>R 75<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,105,129)"></span>R 74<br>G 105<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,102,129)"></span>R 80<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,102,129)"></span>R 78<br>G 102<br>B 129</td><td class="ctr"><span class="sw" style="background:rgb(77,102,129)"></span>R 77<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,102,129)"></span>R 75<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,102,129)"></span>R 74<br>G 102<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,98,129)"></span>R 80<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,98,129)"></span>R 78<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,98,129)"></span>R 77<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,98,129)"></span>R 75<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,98,130)"></span>R 74<br>G 98<br>B 130</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,94,129)"></span>R 80<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,94,129)"></span>R 78<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,94,130)"></span>R 77<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(75,94,130)"></span>R 75<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(74,94,130)"></span>R 74<br>G 94<br>B 130</td></tr></table></div>
   </div>
 </section>
+</div>
 
-<!-- ==================== P2: RGB -> LAB L ==================== -->
+<!-- ==================== TAB 3: P2 LAB + P3 STRUCTURE ==================== -->
+<div class="tab-panel" id="t-p23">
 <section class="step-sec" id="p2">
   <div class="step-kicker">P2 · RS-2.1 · CHUYỂN KHÔNG GIAN MÀU CIELAB</div>
   <h2>Tách kênh độ sáng L* chuẩn hóa về [0, 1] bằng <code>skimage.color.rgb2lab</code></h2>
@@ -424,8 +481,10 @@
     <div class="tbl-block"><div class="tbl-cap">Đầu ra · Bản đồ cấu trúc S (5×5)</div><table class="mat"><tr><td class="">0.452702</td><td class="">0.460231</td><td class="">0.441920</td><td class="">0.405583</td><td class="">0.380546</td></tr><tr><td class="">0.398857</td><td class="">0.406138</td><td class="">0.410132</td><td class="">0.401046</td><td class="">0.397110</td></tr><tr><td class="">0.492879</td><td class="">0.487895</td><td class="ctr">0.478073</td><td class="">0.462968</td><td class="">0.454612</td></tr><tr><td class="">0.598567</td><td class="">0.586517</td><td class="">0.563493</td><td class="">0.537596</td><td class="">0.520732</td></tr><tr><td class="">0.700435</td><td class="">0.698049</td><td class="">0.691552</td><td class="">0.683644</td><td class="">0.677791</td></tr></table></div>
   </div>
 </section>
+</div>
 
-<!-- ==================== P4: SAME V2.1 D04 ==================== -->
+<!-- ==================== TAB 4: P4 SAME D04 ==================== -->
+<div class="tab-panel" id="t-p4">
 <section class="step-sec" id="p4">
   <div class="step-kicker">P4 · RS-4.1 ĐẾN RS-4.3 · SAME V2.1 D04 ĐÓNG BĂNG (M02)</div>
   <h2>Tách độc lập Nhánh Contrast (CLAHE) và Nhánh Detail Đa tỷ lệ, rồi Hợp nhất Song song</h2>
@@ -459,8 +518,10 @@
     <div class="tbl-block"><div class="tbl-cap">Đầu ra M02 · SAME D04 RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(137,146,161)"></span>R 137<br>G 146<br>B 161</td><td class=""><span class="sw" style="background:rgb(140,151,168)"></span>R 140<br>G 151<br>B 168</td><td class=""><span class="sw" style="background:rgb(115,128,144)"></span>R 115<br>G 128<br>B 144</td><td class=""><span class="sw" style="background:rgb(100,114,130)"></span>R 100<br>G 114<br>B 130</td><td class=""><span class="sw" style="background:rgb(60,73,89)"></span>R 60<br>G 73<br>B 89</td></tr><tr><td class=""><span class="sw" style="background:rgb(138,149,166)"></span>R 138<br>G 149<br>B 166</td><td class=""><span class="sw" style="background:rgb(144,153,170)"></span>R 144<br>G 153<br>B 170</td><td class=""><span class="sw" style="background:rgb(142,155,173)"></span>R 142<br>G 155<br>B 173</td><td class=""><span class="sw" style="background:rgb(115,127,145)"></span>R 115<br>G 127<br>B 145</td><td class=""><span class="sw" style="background:rgb(101,117,133)"></span>R 101<br>G 117<br>B 133</td></tr><tr><td class=""><span class="sw" style="background:rgb(149,161,176)"></span>R 149<br>G 161<br>B 176</td><td class=""><span class="sw" style="background:rgb(128,138,156)"></span>R 128<br>G 138<br>B 156</td><td class="ctr"><span class="sw" style="background:rgb(106,119,136)"></span>R 106<br>G 119<br>B 136</td><td class=""><span class="sw" style="background:rgb(82,95,112)"></span>R 82<br>G 95<br>B 112</td><td class=""><span class="sw" style="background:rgb(59,74,88)"></span>R 59<br>G 74<br>B 88</td></tr><tr><td class=""><span class="sw" style="background:rgb(102,114,131)"></span>R 102<br>G 114<br>B 131</td><td class=""><span class="sw" style="background:rgb(75,87,104)"></span>R 75<br>G 87<br>B 104</td><td class=""><span class="sw" style="background:rgb(69,83,101)"></span>R 69<br>G 83<br>B 101</td><td class=""><span class="sw" style="background:rgb(72,86,102)"></span>R 72<br>G 86<br>B 102</td><td class=""><span class="sw" style="background:rgb(12,29,42)"></span>R 12<br>G 29<br>B 42</td></tr><tr><td class=""><span class="sw" style="background:rgb(0,0,3)"></span>R 0<br>G 0<br>B 3</td><td class=""><span class="sw" style="background:rgb(0,0,4)"></span>R 0<br>G 0<br>B 4</td><td class=""><span class="sw" style="background:rgb(0,1,7)"></span>R 0<br>G 1<br>B 7</td><td class=""><span class="sw" style="background:rgb(0,5,18)"></span>R 0<br>G 5<br>B 18</td><td class=""><span class="sw" style="background:rgb(0,3,12)"></span>R 0<br>G 3<br>B 12</td></tr></table></div>
   </div>
 </section>
+</div>
 
-<!-- ==================== P5: V6 ANALYTICAL (M04 & M05) ==================== -->
+<!-- ==================== TAB 5: P5 V6 ANALYTICAL ==================== -->
+<div class="tab-panel" id="t-p5">
 <section class="step-sec" id="p5">
   <div class="step-kicker">P5 · RS-5.1 · V6 ANALYTICAL — M05 SAME_D (COMPETITION) &amp; M04 SAME_F (BALANCED)</div>
   <h2>Bơm phần dư Giải tích có Chặn biên trước SAME D04 (Không cần huấn luyện thêm)</h2>
@@ -484,8 +545,10 @@
     <div class="tbl-block"><div class="tbl-cap">Đầu ra M04 · SAME_F RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(134,143,158)"></span>R 134<br>G 143<br>B 158</td><td class=""><span class="sw" style="background:rgb(137,148,165)"></span>R 137<br>G 148<br>B 165</td><td class=""><span class="sw" style="background:rgb(112,125,141)"></span>R 112<br>G 125<br>B 141</td><td class=""><span class="sw" style="background:rgb(98,112,127)"></span>R 98<br>G 112<br>B 127</td><td class=""><span class="sw" style="background:rgb(62,75,92)"></span>R 62<br>G 75<br>B 92</td></tr><tr><td class=""><span class="sw" style="background:rgb(135,146,163)"></span>R 135<br>G 146<br>B 163</td><td class=""><span class="sw" style="background:rgb(141,150,167)"></span>R 141<br>G 150<br>B 167</td><td class=""><span class="sw" style="background:rgb(139,152,170)"></span>R 139<br>G 152<br>B 170</td><td class=""><span class="sw" style="background:rgb(112,125,142)"></span>R 112<br>G 125<br>B 142</td><td class=""><span class="sw" style="background:rgb(98,114,131)"></span>R 98<br>G 114<br>B 131</td></tr><tr><td class=""><span class="sw" style="background:rgb(145,158,172)"></span>R 145<br>G 158<br>B 172</td><td class=""><span class="sw" style="background:rgb(125,136,153)"></span>R 125<br>G 136<br>B 153</td><td class="ctr"><span class="sw" style="background:rgb(104,117,133)"></span>R 104<br>G 117<br>B 133</td><td class=""><span class="sw" style="background:rgb(84,97,114)"></span>R 84<br>G 97<br>B 114</td><td class=""><span class="sw" style="background:rgb(61,76,91)"></span>R 61<br>G 76<br>B 91</td></tr><tr><td class=""><span class="sw" style="background:rgb(100,112,129)"></span>R 100<br>G 112<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,86,103)"></span>R 74<br>G 86<br>B 103</td><td class=""><span class="sw" style="background:rgb(68,82,100)"></span>R 68<br>G 82<br>B 100</td><td class=""><span class="sw" style="background:rgb(71,85,101)"></span>R 71<br>G 85<br>B 101</td><td class=""><span class="sw" style="background:rgb(14,30,44)"></span>R 14<br>G 30<br>B 44</td></tr><tr><td class=""><span class="sw" style="background:rgb(0,0,3)"></span>R 0<br>G 0<br>B 3</td><td class=""><span class="sw" style="background:rgb(0,1,5)"></span>R 0<br>G 1<br>B 5</td><td class=""><span class="sw" style="background:rgb(0,2,9)"></span>R 0<br>G 2<br>B 9</td><td class=""><span class="sw" style="background:rgb(0,5,19)"></span>R 0<br>G 5<br>B 19</td><td class=""><span class="sw" style="background:rgb(0,3,13)"></span>R 0<br>G 3<br>B 13</td></tr></table></div>
   </div>
 </section>
+</div>
 
-<!-- ==================== P6: V6 LEARNABLE & CAPACITY FUSION (M09) ==================== -->
+<!-- ==================== TAB 6: P6 V6 FUSION ==================== -->
+<div class="tab-panel" id="t-p6">
 <section class="step-sec" id="p6">
   <div class="step-kicker">P6 · RS-6.1 · V6 CAPACITY FUSION E/250 (M09 — RESTORATION MODE)</div>
   <h2>Mạng CNN Siêu nhẹ (26,642 tham số) hiệu chỉnh V4 An toàn Gamut — Đạt PSNR cao nhất 18.06 dB</h2>
@@ -510,8 +573,10 @@
     <div class="tbl-block"><div class="tbl-cap">Đối chiếu · Ground Truth RGB₈ (5×5×3)</div><table class="mat rgb"><tr><td class=""><span class="sw" style="background:rgb(80,109,128)"></span>R 80<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,109,128)"></span>R 78<br>G 109<br>B 128</td><td class=""><span class="sw" style="background:rgb(77,109,129)"></span>R 77<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,109,129)"></span>R 75<br>G 109<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,109,129)"></span>R 74<br>G 109<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,105,128)"></span>R 80<br>G 105<br>B 128</td><td class=""><span class="sw" style="background:rgb(78,105,129)"></span>R 78<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,105,129)"></span>R 77<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,105,129)"></span>R 75<br>G 105<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,105,129)"></span>R 74<br>G 105<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,102,129)"></span>R 80<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,102,129)"></span>R 78<br>G 102<br>B 129</td><td class="ctr"><span class="sw" style="background:rgb(77,102,129)"></span>R 77<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,102,129)"></span>R 75<br>G 102<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,102,129)"></span>R 74<br>G 102<br>B 129</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,98,129)"></span>R 80<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,98,129)"></span>R 78<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,98,129)"></span>R 77<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(75,98,129)"></span>R 75<br>G 98<br>B 129</td><td class=""><span class="sw" style="background:rgb(74,98,130)"></span>R 74<br>G 98<br>B 130</td></tr><tr><td class=""><span class="sw" style="background:rgb(80,94,129)"></span>R 80<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(78,94,129)"></span>R 78<br>G 94<br>B 129</td><td class=""><span class="sw" style="background:rgb(77,94,130)"></span>R 77<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(75,94,130)"></span>R 75<br>G 94<br>B 130</td><td class=""><span class="sw" style="background:rgb(74,94,130)"></span>R 74<br>G 94<br>B 130</td></tr></table></div>
   </div>
 </section>
+</div>
 
-<!-- ==================== P7: METRICS & Z-REFERENCE ==================== -->
+<!-- ==================== TAB 7: P7 METRICS + P8 25-CELL INSPECTOR ==================== -->
+<div class="tab-panel" id="t-p78">
 <section class="step-sec" id="p7">
   <div class="step-kicker">P7 · RS-7.1 · ĐÁNH GIÁ ĐỊNH LƯỢNG &amp; Z-REFERENCE</div>
   <h2>Cách tính MLI, CI, Entropy, AG (Ma trận sai phân 4×4 từ ảnh 5×5) và Chuẩn hóa Z-Reference</h2>
@@ -567,11 +632,66 @@
     <div id="cellReport" style="flex:1; min-width:300px"></div>
   </div>
 </section>
+</div>
+
+<!-- ==================== BOTTOM STEP PAGER ==================== -->
+<div class="pager" id="pager">
+  <button class="pager-btn" id="btnPrev">← Bước trước</button>
+  <span class="pager-ind" id="pagerInd">1 / 8</span>
+  <button class="pager-btn" id="btnNext">Bước tiếp theo →</button>
+</div>
 
 </div>
 
 <script>
 const D = {"cx": 88, "cy": 155, "low": [[[9, 11, 13], [7, 13, 13], [9, 11, 13], [6, 12, 13], [3, 8, 10]], [[5, 10, 14], [9, 13, 14], [9, 10, 17], [8, 12, 11], [6, 10, 14]], [[8, 14, 13], [6, 10, 12], [4, 10, 14], [7, 8, 13], [4, 9, 12]], [[9, 11, 16], [6, 9, 17], [5, 11, 13], [6, 11, 15], [4, 9, 7]], [[8, 6, 13], [6, 8, 17], [5, 8, 14], [7, 9, 13], [12, 8, 14]]], "lbar": [[[0.071, 1.0017, 0.3145], [0.0717, 1.0022, 0.3143], [0.072, 1.0061, 0.3152], [0.0728, 1.0021, 0.3142], [0.073, 1.0031, 0.3141]], [[0.0697, 0.9999, 0.3129], [0.0703, 0.9993, 0.3116], [0.0717, 1.0052, 0.3174], [0.0727, 1.005, 0.3148], [0.0721, 1.0052, 0.315]], [[0.0702, 1.0015, 0.3116], [0.0726, 0.9985, 0.3102], [0.072, 1.0039, 0.3138], [0.0724, 1.0038, 0.315], [0.0746, 1.0049, 0.3162]], [[0.0722, 1.0008, 0.3115], [0.0703, 1.0018, 0.312], [0.0708, 1.0042, 0.3123], [0.0718, 1.0047, 0.3146], [0.0706, 1.0036, 0.3153]], [[0.0487, 0.9811, 0.2944], [0.0485, 0.9815, 0.2957], [0.0499, 0.98, 0.2937], [0.0489, 0.9804, 0.2962], [0.0469, 0.9803, 0.2956]]], "xlu": [[[10, 22, 17], [8, 26, 17], [10, 22, 17], [6, 24, 17], [3, 16, 13]], [[5, 20, 18], [10, 26, 18], [10, 20, 22], [9, 24, 14], [6, 20, 18]], [[9, 28, 17], [6, 20, 16], [4, 20, 18], [8, 16, 17], [4, 18, 16]], [[10, 22, 21], [6, 18, 22], [5, 22, 17], [6, 22, 20], [4, 18, 9]], [[8, 12, 17], [6, 16, 22], [5, 16, 18], [7, 18, 17], [13, 16, 18]]], "resD": [[[0.3113, 0.2987, 0.3735], [0.3139, 0.282, 0.3807], [0.2925, 0.2935, 0.3737], [0.2968, 0.2807, 0.3702], [0.2963, 0.2967, 0.3748]], [[0.3251, 0.3094, 0.3773], [0.3169, 0.2849, 0.3787], [0.3009, 0.3098, 0.3642], [0.2975, 0.2804, 0.3852], [0.2876, 0.2964, 0.3685]], [[0.3019, 0.2751, 0.3674], [0.3105, 0.2991, 0.3784], [0.3041, 0.2946, 0.3614], [0.279, 0.2963, 0.3601], [0.2766, 0.2835, 0.3504]], [[0.271, 0.271, 0.343], [0.2812, 0.2842, 0.3314], [0.2765, 0.2671, 0.3547], [0.274, 0.2649, 0.3385], [0.2553, 0.2594, 0.3568]], [[0.228, 0.2297, 0.3108], [0.2445, 0.2282, 0.2944], [0.2461, 0.238, 0.3287], [0.2517, 0.2421, 0.3231], [0.225, 0.2465, 0.3242]]], "v4": [[[89, 98, 112], [88, 98, 114], [84, 97, 112], [82, 96, 111], [79, 92, 109]], [[88, 99, 115], [90, 99, 115], [86, 99, 115], [84, 96, 113], [80, 96, 112]], [[86, 98, 111], [86, 96, 112], [82, 95, 111], [79, 92, 109], [75, 90, 105]], [[79, 91, 108], [78, 90, 107], [76, 90, 108], [76, 90, 106], [69, 84, 100]], [[67, 70, 96], [69, 74, 97], [68, 77, 102], [72, 80, 99], [70, 79, 101]]], "L": [[0.412618, 0.412553, 0.405792, 0.400927, 0.385865], [0.415885, 0.417434, 0.414371, 0.403159, 0.399829], [0.409946, 0.404326, 0.397912, 0.385865, 0.375315], [0.382465, 0.378303, 0.377186, 0.376426, 0.350544], [0.304433, 0.318651, 0.329098, 0.340154, 0.336334]], "S": [[0.452702, 0.460231, 0.44192, 0.405583, 0.380546], [0.398857, 0.406138, 0.410132, 0.401046, 0.39711], [0.492879, 0.487895, 0.478073, 0.462968, 0.454612], [0.598567, 0.586517, 0.563493, 0.537596, 0.520732], [0.700435, 0.698049, 0.691552, 0.683644, 0.677791]], "Lc": [[0.496289, 0.491579, 0.459251, 0.440494, 0.387342], [0.510468, 0.509241, 0.503487, 0.461101, 0.442229], [0.509679, 0.480275, 0.447904, 0.403426, 0.37873], [0.425839, 0.397691, 0.391212, 0.387848, 0.30457], [0.169503, 0.198109, 0.23275, 0.273758, 0.254206]], "dC": [[0.083671, 0.079026, 0.053459, 0.039568, 0.001477], [0.094582, 0.091807, 0.089117, 0.057942, 0.0424], [0.099733, 0.07595, 0.049992, 0.017561, 0.003415], [0.043374, 0.019388, 0.014025, 0.011421, -0.045974], [-0.13493, -0.120543, -0.096347, -0.066396, -0.082128]], "dD": [[0.096142, 0.121173, 0.054367, 0.01656, -0.102883], [0.094053, 0.114037, 0.127121, 0.05139, 0.023721], [0.147919, 0.080465, 0.030312, -0.022622, -0.091685], [0.031746, -0.051135, -0.062829, -0.046921, -0.296754], [-0.980502, -0.873352, -0.781699, -0.639159, -0.710057]], "Lout": [[0.602862, 0.620731, 0.529869, 0.47514, 0.305211], [0.613792, 0.630248, 0.636251, 0.528725, 0.483822], [0.658339, 0.573775, 0.495719, 0.399638, 0.307139], [0.475462, 0.365488, 0.347457, 0.359877, 0.098202], [0.000591, 0.001736, 0.004206, 0.013275, 0.007748]], "m02": [[[137, 146, 161], [140, 151, 168], [115, 128, 144], [100, 114, 130], [60, 73, 89]], [[138, 149, 166], [144, 153, 170], [142, 155, 173], [115, 127, 145], [101, 117, 133]], [[149, 161, 176], [128, 138, 156], [106, 119, 136], [82, 95, 112], [59, 74, 88]], [[102, 114, 131], [75, 87, 104], [69, 83, 101], [72, 86, 102], [12, 29, 42]], [[0, 0, 3], [0, 0, 4], [0, 1, 7], [0, 5, 18], [0, 3, 12]]], "m04": [[[134, 143, 158], [137, 148, 165], [112, 125, 141], [98, 112, 127], [62, 75, 92]], [[135, 146, 163], [141, 150, 167], [139, 152, 170], [112, 125, 142], [98, 114, 131]], [[145, 158, 172], [125, 136, 153], [104, 117, 133], [84, 97, 114], [61, 76, 91]], [[100, 112, 129], [74, 86, 103], [68, 82, 100], [71, 85, 101], [14, 30, 44]], [[0, 0, 3], [0, 1, 5], [0, 2, 9], [0, 5, 19], [0, 3, 13]]], "m05": [[[164, 173, 189], [171, 181, 199], [137, 151, 167], [111, 125, 141], [51, 64, 80]], [[140, 151, 169], [162, 172, 189], [162, 176, 194], [133, 145, 163], [109, 126, 143]], [[175, 188, 202], [132, 143, 160], [116, 129, 146], [86, 99, 116], [53, 68, 82]], [[117, 129, 147], [84, 97, 114], [83, 97, 115], [90, 104, 120], [0, 18, 31]], [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 1, 5], [0, 1, 3]]], "m09": [[[86, 95, 109], [85, 95, 111], [81, 94, 109], [79, 93, 108], [76, 89, 106]], [[85, 96, 112], [87, 96, 112], [83, 96, 112], [81, 93, 110], [77, 93, 109]], [[83, 95, 108], [83, 93, 109], [79, 92, 108], [76, 89, 106], [72, 87, 102]], [[76, 88, 105], [75, 87, 104], [73, 87, 105], [73, 87, 103], [66, 81, 97]], [[63, 66, 92], [65, 70, 93], [64, 73, 98], [68, 76, 95], [66, 75, 97]]], "gt": [[[80, 109, 128], [78, 109, 128], [77, 109, 129], [75, 109, 129], [74, 109, 129]], [[80, 105, 128], [78, 105, 129], [77, 105, 129], [75, 105, 129], [74, 105, 129]], [[80, 102, 129], [78, 102, 129], [77, 102, 129], [75, 102, 129], [74, 102, 129]], [[80, 98, 129], [78, 98, 129], [77, 98, 129], [75, 98, 129], [74, 98, 130]], [[80, 94, 129], [78, 94, 129], [77, 94, 130], [75, 94, 130], [74, 94, 130]]], "f_corr": [[-0.013233000412583351, -0.013007000088691711, -0.012780999764800072, -0.012639000080525875, -0.01268099993467331], [-0.013279000297188759, -0.013063999824225903, -0.012817000038921833, -0.012361999601125717, -0.012338999658823013], [-0.01258699968457222, -0.012523000128567219, -0.012214000336825848, -0.011909999884665012, -0.01164500042796135], [-0.012377000413835049, -0.012431999668478966, -0.012343999929726124, -0.012275000102818012, -0.01184799987822771], [-0.014438999816775322, -0.014979000203311443, -0.015438999980688095, -0.015876000747084618, -0.015821000561118126]], "ana_d": [[0.0068430001847445965, 0.0077749998308718204, 0.005384999793022871, 0.003215000033378601, -0.004422999918460846], [0.0, 0.008165000006556511, 0.008077999576926231, 0.004302999936044216, 0.0], [0.008108999580144882, 0.0, 0.0, -0.00013899999612476677, -0.004437999799847603], [0.0008329999982379377, -0.001598999951966107, -0.0022060000337660313, -0.00216299993917346, -0.013799999840557575], [-0.017999999225139618, -0.017999999225139618, -0.017999999225139618, -0.017999999225139618, -0.017999999225139618]], "ana_t": [[-0.004461999982595444, -0.004515000153332949, -0.005102999974042177, -0.005549000110477209, -0.006802000105381012], [-0.004077000077813864, -0.004002999980002642, -0.004298999905586243, -0.005245000123977661, -0.005576999858021736], [-0.004404999781399965, -0.004896000027656555, -0.005456000100821257, -0.006467999890446663, -0.007368000224232674], [-0.006432000081986189, -0.0068060001358389854, -0.006945000030100346, -0.007062999997287989, -0.009176000021398067], [-0.012480000033974648, -0.011389000341296196, -0.010604999959468842, -0.009781000204384327, -0.01014699973165989]]};
+const TAB_ORDER = ['t-arch', 't-p0', 't-p1', 't-p23', 't-p4', 't-p5', 't-p6', 't-p78'];
+let curTabIdx = 0;
+
+function activateTab(tabId) {
+  document.body.classList.remove('show-all');
+  document.getElementById('btnAll').classList.remove('active');
+  document.getElementById('btnAll').textContent = 'Xem tất cả';
+  curTabIdx = Math.max(0, TAB_ORDER.indexOf(tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.getElementById('btnPrev').disabled = (curTabIdx === 0);
+  document.getElementById('btnNext').disabled = (curTabIdx === TAB_ORDER.length - 1);
+  document.getElementById('pagerInd').textContent = `${curTabIdx + 1} / ${TAB_ORDER.length}`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+});
+
+document.querySelectorAll('.sub-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sub-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.v4-sub').forEach(s => s.classList.toggle('active', s.id === btn.dataset.sub));
+  });
+});
+
+document.getElementById('btnAll').addEventListener('click', () => {
+  const isAll = document.body.classList.toggle('show-all');
+  const btn = document.getElementById('btnAll');
+  btn.classList.toggle('active', isAll);
+  btn.textContent = isAll ? 'Theo từng bước' : 'Xem tất cả';
+  if (!isAll) activateTab(TAB_ORDER[curTabIdx]);
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  if (curTabIdx > 0) activateTab(TAB_ORDER[curTabIdx - 1]);
+});
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (curTabIdx < TAB_ORDER.length - 1) activateTab(TAB_ORDER[curTabIdx + 1]);
+});
+document.addEventListener('keydown', (e) => {
+  if (document.body.classList.contains('show-all')) return;
+  if (e.key === 'ArrowRight' && curTabIdx < TAB_ORDER.length - 1) activateTab(TAB_ORDER[curTabIdx + 1]);
+  if (e.key === 'ArrowLeft' && curTabIdx > 0) activateTab(TAB_ORDER[curTabIdx - 1]);
+});
+activateTab('t-arch');
 function buildPicker() {
   const g = document.getElementById('pickerGrid');
   for (let r = 0; r < 5; r++) {
